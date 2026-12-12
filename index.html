@@ -96,6 +96,12 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:10px 10px 4
 .tile span{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:1.4rem}
 .t-wa{background:#25a244}.t-fb{background:#1877f2}.t-ms{background:linear-gradient(135deg,#0a7cff,#a334fa)}.t-x{background:#111}.t-tg{background:#229ed9}.t-sms{background:#6a4ccf}.t-mail{background:#d9822b}.t-copy{background:#fff;color:var(--accent)}.t-copy span{background:var(--tint)}.t-dl{background:var(--gold);color:#3a2300}.t-dl span{background:rgba(255,255,255,.45)}.t-nat{grid-column:1/-1;background:#fff;color:var(--accent);flex-direction:row;justify-content:center;padding:12px}
 .t-nat span{width:34px;height:34px;background:var(--tint)}
+.sharetop{margin-top:16px;display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:13px 28px;font-family:inherit;font-size:1.05rem;font-weight:900;color:#3a2300;background:linear-gradient(135deg,#ffe08a,#f2b134);box-shadow:0 6px 16px rgba(0,0,0,.3),0 0 0 0 rgba(242,177,52,.6);cursor:pointer;animation:pulso 2.4s infinite}
+.sharetop b{font-size:1.25rem}
+.sharetop:active{transform:scale(.96)}
+@keyframes pulso{0%{box-shadow:0 6px 16px rgba(0,0,0,.3),0 0 0 0 rgba(242,177,52,.55)}70%{box-shadow:0 6px 16px rgba(0,0,0,.3),0 0 0 14px rgba(242,177,52,0)}100%{box-shadow:0 6px 16px rgba(0,0,0,.3),0 0 0 0 rgba(242,177,52,0)}}
+@media (prefers-reduced-motion:reduce){.sharetop{animation:none}}
+.shsub{margin:0 0 14px;color:var(--muted);font-size:.9rem}
 @media print{.big,.actions,#bar,.sheet,#sharesec,#sharepanel,#tabs,.how,.qty,.add,.cnt,.info .row{display:none!important}body{background:#fff;color:#000}.hero{background:#fff;color:#000;border-radius:0}.item,.extras{break-inside:avoid;border-color:#ccc;background:#fff;box-shadow:none}.price{color:#000;background:none}}
 </style></head><body>
 <header class="hero">
@@ -104,9 +110,10 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:10px 10px 4
 <div class="status" id="openstat"><span class="dot"></span><span id="opentxt">Sucursal EJE</span></div>
 <div class="big">
 <a href="tel:+524779275317"><span>📞</span>Llamar</a>
-<a href="https://www.google.com/maps/search/?api=1&amp;query=TORTAS+LAS+TRADICIONALES+Blvd.+Juan+Alonso+de+Torres+5301+Local+2+Le%C3%B3n%2C+Gto." target="_blank" rel="noopener"><span>📍</span>Cómo llegar</a>
+<a href="https://www.google.com/maps/dir/21.1217973,-101.5877747/Tortas+las+Tradicionales+Sucursal+EJE,+Villas+de+San+Nicolas,+Blvd.+Juan+Alonso+de+Torres+5301-Local+2,+37294+San+Nicol%C3%A1s+de+los+Gonz%C3%A1lez,+Eje+metropolitano,+37294+Le%C3%B3n+de+los+Aldama,+Gto./@21.1183567,-101.5932598,16z/data=!3m1!4b1!4m10!4m9!1m1!4e1!1m5!1m1!1s0x842bbd007f2bfd87:0x72653e55c1ec07ce!2m2!1d-101.5896593!2d21.1152762!3e0?entry=ttu&amp;g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener"><span>📍</span>Cómo llegar</a>
 <a class="wa" href="https://wa.me/525629593474" target="_blank" rel="noopener"><span>💬</span>WhatsApp</a>
 </div>
+<button class="sharetop" id="sharebtn" type="button"><b>📤</b> Compartir menú</button>
 </header>
 <section class="info">
 <p class="hrs">🕒 Lunes a domingo · 9:00 am a 6:00 pm</p>
@@ -185,7 +192,7 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:10px 10px 4
 <div id="err"></div>
 <div class="actions"><button class="btn" id="close" type="button">Seguir pidiendo</button><button class="btn fill" id="send" type="button">Enviar por WhatsApp</button></div>
 </div></div>
-<section class="sharecard" id="sharesec"><h3>📣 Comparte el menú</h3><p>Mándaselo a quien se le antoje una buena torta</p>
+<div class="sheet" id="shsheet"><div class="box"><h3>📣 Comparte el menú</h3><p class="shsub">Mándaselo a quien se le antoje una buena torta</p>
 <div class="share" id="sharepanel">
 <a class="tile t-wa" id="sh-wa" target="_blank" rel="noopener"><span>💬</span>WhatsApp</a>
 <a class="tile t-fb" id="sh-fb" target="_blank" rel="noopener"><span>📘</span>Facebook</a>
@@ -197,7 +204,7 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:10px 10px 4
 <button class="tile t-copy" id="sh-copy" type="button"><span>🔗</span>Copiar enlace</button>
 <button class="tile t-dl" id="sh-dl" type="button"><span>⬇️</span>Descargar</button>
 <button class="tile t-nat" id="sh-native" type="button" style="display:none"><span>📤</span>Más opciones…</button>
-</div></section>
+</div><div class="actions"><button class="btn" id="shclose" type="button">Cerrar</button></div></div></div>
 <footer>Precios sujetos a cambio sin previo aviso · Actualizado el 09/12/2026</footer><script>
 (function(){
 var D=String.fromCharCode(36);
@@ -340,6 +347,7 @@ function stat(){var st=g('openstat'),tx=g('opentxt');if(!st)return;
  if(mins>=540&&mins<1080){st.className='status open';tx.textContent='Abierto ahora · cerramos a las 6:00 pm';}
  else{st.className='status closed';tx.textContent='Cerrado ahora · abrimos a las 9:00 am';}}
 stat();
+g('sharebtn').onclick=function(){g('shsheet').style.display='flex';};g('shclose').onclick=function(){g('shsheet').style.display='none';};g('shsheet').onclick=function(e){if(e.target===this)this.style.display='none';};
 render();
 })();
 </script></body></html>
