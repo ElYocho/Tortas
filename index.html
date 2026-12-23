@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eAKLEMke8cFF1Dm7RLT6zXMooxTpzJJszA01l4hr9KI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://gortkyjmvamltknffiwn.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SgqqpjTCRncQfqxCkA7zV4xELJWgIc0YiUIBDH4GDwU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://gortkyjmvamltknffiwn.supabase.co; base-uri 'none'; form-action 'none'">
 <title>TORTAS LAS TRADICIONALES · Menú</title>
 <meta name="description" content="Menú y precios de TORTAS LAS TRADICIONALES, sucursal EJE">
 <meta property="og:title" content="TORTAS LAS TRADICIONALES · Menú">
@@ -273,8 +273,7 @@ footer{background:var(--head);color:#cfccbf;font-size:.88rem;text-align:center;p
 <p class="shsub">Escríbelos igual que en tu Constancia de Situación Fiscal.</p>
 <h4 data-i="receipt">¿Qué compra vas a facturar?</h4>
 <div class="pills" id="fwhich"></div>
-<div id="ftick"><div class="two"><label class="f1">Folio del ticket<input id="ffolio" inputmode="numeric" maxlength="6" placeholder="Ej. 25"></label><label class="f1">Total pagado<input id="ftotal" inputmode="decimal" maxlength="10" placeholder="Ej. 185"></label></div>
-<label class="f1">Fecha de compra<input id="fdate" type="date"></label></div>
+<div id="ftick"><label class="f1">Código para facturar<input id="fcode" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ej. K7QF-2M9X"></label><p class="shsub">Viene al final de tu ticket pagado.</p></div>
 <h4 data-i="user">Datos fiscales</h4>
 <label class="f1">RFC<input id="frfc" maxlength="13" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="12 o 13 caracteres"></label>
 <label class="f1">Nombre o razón social<input id="fname" maxlength="200" autocapitalize="characters" autocomplete="off"></label>
@@ -599,14 +598,14 @@ function drawTrack(){var m=mine,b=$('minebtn');if(!m||m.s==='whatsapp'){b.style.
   ready:['','¡Tu pedido está listo!','Ya puedes pasar por él.'],onway:['','¡Tu pedido va en camino!','Ten listo tu pago y el teléfono a la mano.'],
   delivered:['','Pedido entregado','¡Gracias por tu compra! Buen provecho.'],rejected:['','No pudimos tomar tu pedido',m.note||'Llámanos y con gusto te ayudamos.'],
   cancelled:['','Pedido cancelado','Este pedido ya no se va a preparar.']}[m.s]||['','Tu pedido',''];
- $('tt').textContent=T[1];$('tx').textContent=T[2];
+ $('tt').textContent=T[1];$('tx').textContent=T[2]+(m.inv==='want'&&canInv()&&DONE.indexOf(m.s)>=0?m.s==='delivered'?' Ya puedes pedir tu factura.':' Al entregarte y cobrar podrás pedir tu factura aquí mismo.':'');
  drawEta(m);var o=$('ts'),st=['new','accepted',m.D?'onway':'ready','delivered'],k=st.indexOf(m.s),sig=m.id+m.s;
  if(o.getAttribute('data-s')!==sig){o.setAttribute('data-s',sig);drawScene(m);o.textContent='';o.style.display=k<0?'none':'';
  ['Enviado','Aceptado',m.D?'En camino':'Listo','Entregado'].forEach(function(n,i){o.appendChild(pre(['send','torta',m.D?'moto':'bag','check'][i],el('li',(i<=k?'ok':'')+(i===k&&k<3?' now':''),n)));});}
  var note=m.s==='accepted'||m.s==='onway'||m.s==='ready'?(m.pay==='T'?(m.note?'Datos para tu transferencia:\n'+m.note:'Te mandamos los datos de la cuenta por WhatsApp.'):m.note||''):'';
  $('tn').textContent=note;$('tn').style.display=note?'':'none';
- var dn=DONE.indexOf(m.s)>=0,fi=canInv()&&(dn||m.s==='new'&&m.inv),tf=$('tfac');$('ttk').style.display=dn&&m.t?'':'none';tf.style.display=fi?'':'none';
- tf.textContent=m.inv==='sent'?'Corregir mi factura':m.inv==='want'?'Faltan datos de tu factura':'Deseo facturar';pre('file',tf).className='btn'+(m.inv==='want'||m.s==='delivered'&&!m.inv?' fill':'');drawSnd();$('tsnd').parentNode.style.display=FINAL.indexOf(m.s)<0?'':'none';
+ var dn=DONE.indexOf(m.s)>=0,fi=canInv()&&m.s==='delivered',tf=$('tfac');$('ttk').style.display=dn&&m.t?'':'none';tf.style.display=fi?'':'none';
+ tf.textContent=m.inv==='sent'?'Corregir mi factura':m.inv==='want'?'Pedir mi factura':'Deseo facturar';pre('file',tf).className='btn'+(m.inv!=='sent'?' fill':'');drawSnd();$('tsnd').parentNode.style.display=FINAL.indexOf(m.s)<0?'':'none';
  $('twa').style.display=DATA.wa&&late()?'':'none';$('tcancel').style.display=m.s==='new'?'':'none';
  $('tcall').style.display=DATA.tel?'':'none';$('tcall').href='tel:+'+DATA.tel;
  var lb=T[1]+(/[!?.]$/.test(T[1])?' ':'. ')+'Ver detalles';
@@ -654,7 +653,7 @@ function drawForm(){if(type==='D'&&!DATA.ship.on)type='R';if(type==='R'&&!canR()
   b.appendChild(pill('Otra cantidad',bill===-1,function(){bill=-1;drawForm();$('cbillx').focus();}));$('cbillx').style.display=bill===-1?'block':'none';}
 
  $('winv').style.display=canInv()&&direct()?'':'none';var iv=$('cinv');iv.textContent='';[['No',false],['Sí, quiero factura',true]].forEach(function(o){iv.appendChild(pill(o[0],wantInv===o[1],function(){wantInv=o[1];drawForm();}));});
- $('cinvlbl').textContent=wantInv?'Al enviar tu pedido te pedimos tus datos fiscales.':'';
+ $('cinvlbl').textContent=wantInv?'Cuando te entreguemos y pagues, aquí mismo te pedimos tus datos fiscales.':'';
  drawSums();}
 function drawSums(){var s=$('sums');s.textContent='';
  if(type==='D'){[['Productos',goods()],['Envío',fee()]].forEach(function(r){var d=el('div');d.appendChild(el('span','',r[0]));d.appendChild(el('span','',fmt(r[1])));s.appendChild(d);});}
@@ -730,7 +729,7 @@ function doSend(){if($('conf').style.display!=='flex')return;hide('conf');var b=
  if(!direct())return byWa();
  b.disabled=true;b.textContent='Enviando…';
  return sendDirect(message()).then(function(r){b.disabled=false;b.textContent=sendLbl();
-  if(r==='ok'){var iv=mine&&mine.inv;hide('sheet');cart=[];$('cnote').value='';pick=0;pay='';bill=null;wantInv=false;sync();drawTrack();show('track');window.scrollTo(0,0);if(iv)openFact(true);return;}
+  if(r==='ok'){hide('sheet');cart=[];$('cnote').value='';pick=0;pay='';bill=null;wantInv=false;sync();drawTrack();show('track');window.scrollTo(0,0);return;}
   if(r==='busy')return fail(['Hay demasiados pedidos en este momento. Espera unos minutos o llámanos.']);
   byWa();});}
 
@@ -748,17 +747,16 @@ $('kclose').onclick=function(){hide('ticket');};
 $('kprint').onclick=function(){document.body.classList.add('ptk');window.print();setTimeout(function(){document.body.classList.remove('ptk');},500);};
 $('kshare').onclick=function(){var x=tkNow;if(x)navigator.share({title:'Ticket de '+DATA.name,text:ticketText(x)}).catch(function(){});};if(!navigator.share)$('kshare').style.display='none';
 
-/* ---- facturar: del pedido que se acaba de hacer o de un ticket de la tienda. Las opciones son las mismas de InvoicesScreen.kt ---- */
+/* ---- facturar: solo lo pagado. Un pedido ya entregado de aquí o un ticket de la tienda con su código (PaidTickets.kt). Las opciones son las mismas de InvoicesScreen.kt ---- */
 var REG=[['601 General de Ley Personas Morales',1],['603 Personas Morales sin fines de lucro',1],['622 Actividades Agrícolas, Ganaderas, Silvícolas y Pesqueras',1],['605 Sueldos y Salarios',0],['606 Arrendamiento',0],['608 Demás ingresos',0],['612 Personas Físicas con Actividades Empresariales',0],['616 Sin obligaciones fiscales',0],['621 Incorporación Fiscal',0],['625 Plataformas Tecnológicas',0],['626 Régimen Simplificado de Confianza',2]];
 var USE=['G03 Gastos en general','G01 Adquisición de mercancías','S01 Sin efectos fiscales'],ONLYS=/^(605|608|616) /,RFC=/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/;
 var F={},fid='';
-function openFact(web){var me=store('tlt_fact')||{},m=mine&&mine.t&&(mine.s==='new'||DONE.indexOf(mine.s)>=0)?mine:last;fid=uuid();
+function openFact(web){var me=store('tlt_fact')||{},m=mine&&mine.t&&mine.s==='delivered'?mine:last&&(!mine||mine.id!==last.id)?last:null;fid=uuid();
  F={src:m,web:!!m&&(web===true||m.inv!=='sent'),pay:'',via:me.via||'EMAIL'};
  if(F.src&&F.web)F.pay={E:'CASH',T:'TRANSFER'}[F.src.pay]||'';
  $('frfc').value=me.rfc||'';$('fname').value=me.name||'';$('fzip').value=me.zip||'';$('fmail').value=me.email||'';$('ftel').value=me.phone||$('cphone').value;$('fkeep').checked=!!me.rfc;
- F.reg=me.regime||'';F.use=me.use||USE[0];$('fdate').max=ymd();if(!$('fdate').value)$('fdate').value=ymd();
+ F.reg=me.regime||'';F.use=me.use||USE[0];$('fcode').value='';
  $('ferr').textContent='';$('fform').style.display='';$('fok').style.display='none';$('fsend').style.display='';$('fsend').disabled=false;$('fsend').textContent='Pedir mi factura';drawFact();show('fact');$('fact').firstElementChild.scrollTop=0;}
-function ymd(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
 function opts(id,l,v,ask){var x=$(id);x.textContent='';if(ask){var a=el('option','',ask);a.value='';x.appendChild(a);}l.forEach(function(o){var y=el('option','',o);y.value=o;x.appendChild(y);});x.value=l.indexOf(v)>=0?v:ask?'':l[0];return x.value;}
 function rfc(){return $('frfc').value.toUpperCase().replace(/[^A-ZÑ&0-9]/g,'');}
 function drawFact(){var w=$('fwhich'),s=F.src;w.textContent='';w.style.display=s?'':'none';
@@ -772,24 +770,27 @@ function drawFact(){var w=$('fwhich'),s=F.src;w.textContent='';w.style.display=s
  $('fmaill').style.display=F.via==='EMAIL'?'':'none';$('ftell').style.display=F.via==='EMAIL'?'none':'';}
 $('frfc').oninput=function(){var p=this.selectionStart;this.value=rfc();try{this.setSelectionRange(p,p);}catch(e){}drawFact();};
 $('freg').onchange=function(){F.reg=this.value;drawFact();};$('fuse').onchange=function(){F.use=this.value;};
-$('fzip').oninput=function(){this.value=this.value.replace(/\D/g,'');};$('ffolio').oninput=$('fzip').oninput;
+$('fzip').oninput=function(){this.value=this.value.replace(/\D/g,'');};$('fcode').oninput=function(){var c=code();this.value=c.length>4?c.slice(0,4)+'-'+c.slice(4):c;};
+function code(){return $('fcode').value.toUpperCase().replace(/[^A-Z2-9]/g,'').slice(0,8);}
 function tel10(v){var d=v.replace(/\D/g,'');return d.length>10&&d.slice(0,2)==='52'?d.slice(-10):d;}
-function checkFact(){var c=Math.round(parseFloat($('ftotal').value.replace(/[$,\s]/g,''))*100);
- if(!F.web){if(!/^\d{1,6}$/.test($('ffolio').value))return ['Escribe el folio de tu ticket.','ffolio'];if(!(c>0))return ['Escribe el total de tu ticket.','ftotal'];if(!$('fdate').value||$('fdate').value>ymd())return ['Revisa la fecha de tu compra.','fdate'];}
+function checkFact(){
+ if(!F.web&&code().length!==8)return ['Escribe los 8 caracteres del código que viene al final de tu ticket pagado.','fcode'];
  if(!RFC.test(rfc()))return ['Revisa el RFC: son 12 caracteres para empresas y 13 para personas.','frfc'];
  if(clean($('fname').value).length<2)return ['Escribe el nombre o razón social.','fname'];
  if($('fzip').value.length!==5)return ['El código postal lleva 5 números.','fzip'];
  if(!F.reg)return ['Elige tu régimen fiscal.','freg'];if(!F.pay)return ['Elige cómo pagaste.','fpay'];
  if(F.via==='EMAIL'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('fmail').value.trim()))return ['Revisa tu correo.','fmail'];
  if(F.via!=='EMAIL'&&tel10($('ftel').value).length!==10)return ['Escribe tu WhatsApp a 10 dígitos.','ftel'];
- F.cents=F.web?F.src.t.total:c;return null;}
+ return null;}
 $('fsend').onclick=function(){var b=this,e=checkFact(),er=$('ferr');er.textContent='';if(e){er.textContent=e[0];var x=$(e[1]);x.scrollIntoView({block:'center',behavior:'smooth'});if(x.focus)x.focus({preventScroll:true});return;}
  var mail=F.via==='EMAIL',to=mail?$('fmail').value.trim():tel10($('ftel').value),f={rfc:rfc(),name:clean($('fname').value).toUpperCase(),zip:$('fzip').value,regime:F.reg,use:$('fuse').value,via:F.via,email:mail?to:'',phone:mail?'':to};
  store('tlt_fact',$('fkeep').checked?f:null);
- var d=Object.assign({},f,{pay:F.pay,total:String(F.cents),order:F.web?F.src.id:'',folio:F.web?'':$('ffolio').value,date:F.web?new Date(F.src.t.at-6*3600e3).toISOString().slice(0,10):$('fdate').value});
+ var d=Object.assign({},f,{pay:F.pay,order:F.web?F.src.id:'',ticket:F.web?'':code()});
  b.disabled=true;b.textContent='Enviando…';function back(t){b.disabled=false;b.textContent='Pedir mi factura';er.textContent=t;}
  rpc('web_invoice_new',{p_id:fid,p_branch:LIVE.id,p_data:d}).then(function(r){
-  if(r==='busy')return back('Hay muchas solicitudes en este momento. Intenta en unos minutos.');if(r==='off')return back('Por ahora no recibimos solicitudes aquí. Llámanos y con gusto te ayudamos.');if(r!=='ok')return back('Revisa tus datos: alguno no es válido.');
+  if(r==='busy')return back('Hay muchas solicitudes en este momento. Intenta en unos minutos.');if(r==='off')return back('Por ahora no recibimos solicitudes aquí. Llámanos y con gusto te ayudamos.');if(r==='ticket')return back(F.web?'Tu pedido todavía no aparece como pagado. En cuanto la tienda lo cobre podrás pedir tu factura.':'Ese código no aparece como pagado. Revisa que esté bien escrito; si acabas de pagar, espera un minuto e intenta otra vez.');
+  if(r==='used')return back('Esa compra ya se facturó o alguien la pidió con otro RFC. Llámanos y lo revisamos.');if(r==='old')return back('Ya pasaron más de 30 días de esa compra. Llámanos y lo revisamos.');
+  if(r!=='ok')return back('Revisa tus datos: alguno no es válido.');
   if(F.web){if(last&&last.id===F.src.id){last.inv='sent';store('tlt_last',last);}if(mine&&mine.id===F.src.id){mine.inv='sent';keep();}}
   $('fform').style.display='none';$('fok').style.display='';$('fsend').style.display='none';var h=$('fhub');h.textContent='';h.appendChild(svg('check'));
   $('fokt').textContent='Recibimos tu solicitud. Te mandamos tu factura '+(mail?'al correo ':'por WhatsApp al ')+to+' en cuanto esté lista.';chime('delivered');},
@@ -863,7 +864,7 @@ function openPriv(){var b=$('pvb'),call=DATA.tel?'llama al '+phone(DATA.tel)+' o
  sec('Datos sensibles','No los pedimos. Si escribes en las notas algo de tu salud, como una alergia, solo se usa para preparar ese pedido; si prefieres no escribirlo, dínoslo por teléfono.');
  sec('Para qué los usamos','Son necesarios para atenderte: preparar, entregar y cobrar tu pedido, avisarte cómo va, hacer tu factura, aclarar dudas y evitar pedidos falsos. Si desde un teléfono se hacen pedidos falsos, la tienda puede dejar de recibir sus pedidos en línea. La cuenta para ver tus compras es opcional y solo se abre si tú entras. No hacemos publicidad con tus datos ni los vendemos.');
  sec('Quién más los ve','Quien lleva tu pedido, y nuestro contador si pides factura. La información se guarda con Supabase y la entrada a tu cuenta es con Google; sus servidores pueden estar fuera de México. Si mandas tu pedido o recibes tu factura por WhatsApp o Gmail, también pasa por esos servicios. Fuera de eso no los transferimos, salvo que una autoridad lo pida conforme a la ley.');
- sec('Cuánto tiempo','La lista de compras de tu cuenta, con sus tickets, se guarda en internet hasta 12 meses o hasta que borres tu cuenta. Los demás datos de pedidos y entregas se quitan de internet a los pocos días, y los fiscales cuando la tienda los recibe. La clave de tu conexión se borra pasadas 24 horas, con el siguiente envío. La tienda conserva en su equipo sus ventas y facturas el tiempo que piden las leyes fiscales.');
+ sec('Cuánto tiempo','La lista de compras de tu cuenta, con sus tickets, se guarda en internet hasta 12 meses o hasta que borres tu cuenta. Los demás datos de pedidos y entregas se quitan de internet a los pocos días, y los fiscales cuando la tienda los recibe. De tu RFC solo queda una clave, hasta 40 días, para que nadie más facture tu compra. La clave de tu conexión se borra pasadas 24 horas, con el siguiente envío. La tienda conserva en su equipo sus ventas y facturas el tiempo que piden las leyes fiscales.');
  sec('Cómo los protegemos','Viajan cifrados, cada cliente solo puede ver lo suyo y solo el personal de la tienda atiende los pedidos. Si un problema de seguridad te afectara de forma importante, te avisaremos de inmediato.');
  sec('Limitar su uso o retirar tu permiso','Puedes hacerlo cuando quieras: '+call+'. Tu cuenta y tu lista de compras las borras tú mismo en Mis compras, con Borrar mi cuenta.');
  sec('Tus derechos','Puedes pedir ver, corregir o cancelar tus datos, u oponerte a su uso. Para eso '+call+', con tu nombre, una identificación, cómo contactarte y qué necesitas. La administración de la tienda atiende tu solicitud: te respondemos en máximo 20 días y, si procede, lo hacemos en los 15 siguientes. Es gratis. Si no quedas conforme, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno.');
