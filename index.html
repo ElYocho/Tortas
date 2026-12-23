@@ -106,6 +106,8 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:10px 10px 4
 .note{margin:-2px 2px 10px;padding:10px 14px;background:var(--tint);border:1.5px dashed var(--accent);border-radius:14px;font-size:.88rem;font-weight:700;line-height:1.35}
 .item .d.warn{color:var(--accent);font-weight:700}
 .banner{display:none;max-width:612px;margin:10px auto;padding:12px 16px;background:var(--gold);color:#3a2300;border-radius:14px;font-weight:700;font-size:.92rem}
+.mine{display:none;width:calc(100% - 24px);max-width:612px;margin:10px auto;padding:14px 16px;border:0;border-radius:14px;background:var(--leaf);color:#fff;font:inherit;font-weight:800;text-align:left;cursor:pointer}
+.trk{text-align:center}.trk .ic{font-size:3rem;line-height:1.2}.trk p{margin:8px 0}.trk .pre{white-space:pre-line;font-weight:700;background:var(--tint);border-radius:12px;padding:10px}.trk ol{list-style:none;display:flex;gap:6px;padding:0;margin:14px 0}.trk li{flex:1;font-size:.72rem;font-weight:700;color:var(--muted);border-top:5px solid var(--line);padding-top:6px}.trk li.ok{color:var(--leaf);border-color:var(--leaf)}
 .info .ship{color:var(--leaf);font-weight:800}.info .ship.no{color:var(--muted)}.info .hrs.now{font-weight:800}
 .item.out{opacity:.62}.item.out .price{background:var(--muted)}
 .soldout{margin-top:8px;font-size:.78rem;font-weight:900;color:var(--accent);text-transform:uppercase}
@@ -129,10 +131,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 </header>
 <section class="info" id="info"></section>
 <div class="banner" id="banner" role="status"></div>
+<button class="mine" id="minebtn" type="button"></button>
 <section class="how">
 <div><i>👆</i><em>1</em>Elige tus platillos</div>
 <div><i>✏️</i><em>2</em>Quita o agrega ingredientes</div>
-<div><i>💬</i><em>3</em>Envía tu pedido por WhatsApp</div>
+<div><i>💬</i><em>3</em><span id="how3">Envía tu pedido por WhatsApp</span></div>
 </section>
 <nav id="tabs" aria-label="Categorías"></nav>
 <main id="menu"></main>
@@ -159,8 +162,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <div class="d" id="ctypelbl"></div>
 <h4>Tus datos</h4>
 <input id="cname" placeholder="Tu nombre" autocomplete="name" maxlength="40" aria-label="Tu nombre">
-<div id="ship">
 <input id="cphone" type="tel" inputmode="numeric" placeholder="Teléfono (10 dígitos)" autocomplete="tel-national" maxlength="16" aria-label="Teléfono">
+<div id="ship">
 <input id="cstreet" placeholder="Calle y número" autocomplete="address-line1" maxlength="90" aria-label="Calle y número">
 <input id="ccol" placeholder="Colonia" autocomplete="address-level3" maxlength="50" aria-label="Colonia">
 <textarea id="crefs" rows="2" maxlength="140" placeholder="Referencias: entre qué calles, color de la casa, portón…" aria-label="Referencias"></textarea>
@@ -180,6 +183,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <textarea id="cnote" rows="2" maxlength="200" placeholder="Notas para todo el pedido"></textarea>
 <div id="err" role="alert"></div>
 <div class="actions"><button class="btn" id="close" type="button">Seguir pidiendo</button><button class="btn fill" id="send" type="button">Enviar por WhatsApp</button></div>
+</div></div>
+
+<div class="sheet" id="track" role="dialog" aria-modal="true" aria-labelledby="tt"><div class="box trk">
+<div class="ic" id="ti"></div><h3 id="tt"></h3><p id="tx" role="status"></p><ol id="ts"></ol><p class="pre" id="tn"></p>
+<div class="actions"><button class="btn fill" id="twa" type="button">💬 Mandarlo por WhatsApp</button></div>
+<div class="actions"><button class="btn" id="tcancel" type="button">Cancelar pedido</button><a class="btn" id="tcall" style="text-align:center;text-decoration:none">📞 Llamar</a><button class="btn" id="tclose" type="button">Cerrar</button></div>
 </div></div>
 
 <div class="sheet" id="done" role="dialog" aria-modal="true" aria-label="Falta enviar"><div class="box" style="text-align:center">
@@ -374,8 +383,8 @@ $('cok').onclick=function(){cur.note=clean($('cnote2').value);
  put(cur);cur=null;hide('cust');};
 function show(i){$(i).style.display='flex';document.body.style.overflow='hidden';}
 function hide(i){$(i).style.display='none';document.body.style.overflow='';}
-['cust','sheet','shsheet'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===this)hide(i);});});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')['cust','sheet','shsheet','done'].forEach(hide);});
+['cust','sheet','shsheet','track'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===this)hide(i);});});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')['cust','sheet','shsheet','done','track'].forEach(hide);});
 
 /* ---- enviar ---- */
 var me=store('tlt_me')||{},type=me.type==='D'?'D':'R',pick=0,pay='',bill=null,geo='';
@@ -394,18 +403,66 @@ function timeError(){if(pick>=0)return '';var v=$('ctime').value,D=type==='D';
  if(w&&!s.free){var t=s.open||s.when==='hoy'?w[local().d]:null;if(!t)for(var i=1;i<8&&!t;i++)t=w[(local().d+i)%7];
   if(t&&(m<t[0]||m>t[1]))return 'A esa hora está cerrado. Atendemos de '+clock(t[0])+' a '+clock(t[1])+'.';}
  return '';}
+/* ---- pedido directo al punto de venta (si está activado y abierto); si algo falla, sigue WhatsApp ---- */
+var WAIT=3*60e3,FINAL=['delivered','rejected','cancelled','whatsapp'];
+var mine=store('tlt_mine');if(!mine||!mine.id||Date.now()-mine.at>12*3600e3)mine=null;
+function direct(){return DATA.direct===true&&shop().open&&!!LIVE.url&&!!window.fetch&&!!(window.crypto&&crypto.getRandomValues);}
+function sendLbl(){return direct()?'Enviar pedido':'Enviar por WhatsApp';}
+function uuid(){var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
+ var h=[].map.call(b,function(x){return (x<16?'0':'')+x.toString(16);}).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
+function rpc(n,body){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort();},10000);
+ return fetch(LIVE.url+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:LIVE.key,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:c?c.signal:undefined})
+  .then(function(r){clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json();},function(e){clearTimeout(t);throw e;});}
+function keep(){store('tlt_mine',mine);drawTrack();}
+function sendDirect(text){var id=uuid(),b={p_id:id,p_branch:LIVE.id,p_data:{text:text,phone:tel()}};
+ /* el mismo id: si la primera sí llegó, la segunda no lo duplica */
+ return rpc('web_order_new',b).catch(function(){return rpc('web_order_new',b);}).then(function(r){
+  if(r!=='ok')return r;mine={id:id,at:Date.now(),wa:waUrl,D:type==='D',when:pick===0?'':whenText(),pay:pay,s:'new'};keep();return 'ok';},
+  function(){return rpc('web_order_cancel',{p_id:id,p_to:'whatsapp'}).catch(function(){}).then(function(){return 'fail';});});}
+function poll(){if(!mine||FINAL.indexOf(mine.s)>=0)return Promise.resolve();var id=mine.id;
+ return rpc('web_order_status',{p_id:id}).then(function(r){if(!mine||mine.id!==id||!r)return;
+  var was=mine.s;mine.s=r.status;mine.eta=r.eta;mine.acc=r.at?Date.parse(r.at):0;mine.note=r.note||'';keep();
+  if(was!==mine.s){if(navigator.vibrate)try{navigator.vibrate(200);}catch(e){}show('track');}}).catch(function(){drawTrack();});}
+function late(){return mine&&mine.s==='new'&&Date.now()-mine.at>=WAIT;}
+function hour(ms){return new Date(ms).toLocaleTimeString('es-MX',{timeZone:'America/Mexico_City',hour:'numeric',minute:'2-digit',hour12:true}).replace(/\.$/,'');}
+function drawTrack(){var m=mine,b=$('minebtn');if(!m||m.s==='whatsapp'){b.style.display='none';hide('track');return;}
+ var at=m.when?m.when:m.eta&&m.acc?'aproximadamente a las '+hour(m.acc+m.eta*60e3):'';
+ var T={new:late()?['⏰','Todavía no nos contestan','La tienda puede estar muy ocupada o sin internet. Puedes seguir esperando o mandar el mismo pedido por WhatsApp.']:['📨','Pedido enviado','Estamos por confirmarlo. Deja esta página abierta: aquí te avisamos.'],
+  accepted:['✅','¡Pedido aceptado!',m.D?'Ya lo estamos preparando. Te llega '+at+'.':'Ya lo estamos preparando. Pasa por él '+at+'.'],
+  ready:['🛍️','¡Tu pedido está listo!','Ya puedes pasar por él.'],onway:['🛵','¡Tu pedido va en camino!','Ten listo tu pago y el teléfono a la mano.'],
+  delivered:['😋','Pedido entregado','¡Gracias por tu compra! Buen provecho.'],rejected:['😔','No pudimos tomar tu pedido',m.note||'Llámanos y con gusto te ayudamos.'],
+  cancelled:['✖️','Pedido cancelado','Este pedido ya no se va a preparar.']}[m.s]||['📨','Tu pedido',''];
+ $('ti').textContent=T[0];$('tt').textContent=T[1];$('tx').textContent=T[2];
+ var o=$('ts'),st=['new','accepted',m.D?'onway':'ready','delivered'],k=st.indexOf(m.s);o.textContent='';o.style.display=k<0?'none':'';
+ ['Enviado','Aceptado',m.D?'En camino':'Listo','Entregado'].forEach(function(n,i){o.appendChild(el('li',i<=k?'ok':'',n));});
+ var note=m.s==='accepted'||m.s==='onway'||m.s==='ready'?(m.pay==='T'?(m.note?'Datos para tu transferencia:\n'+m.note:'Te mandamos los datos de la cuenta por WhatsApp.'):m.note||''):'';
+ $('tn').textContent=note;$('tn').style.display=note?'':'none';
+ $('twa').style.display=DATA.wa&&late()?'':'none';$('tcancel').style.display=m.s==='new'?'':'none';
+ $('tcall').style.display=DATA.tel?'':'none';$('tcall').href='tel:+'+DATA.tel;
+ b.textContent=T[0]+' '+T[1]+' · Ver';b.style.display='block';}
+function leave(to){if(!mine)return;var b=this;b.disabled=true;var url=mine.wa;
+ rpc('web_order_cancel',{p_id:mine.id,p_to:to}).then(function(r){b.disabled=false;
+  if(r&&r!==to){poll();return;} /* lo acaban de aceptar */
+  mine.s=to;keep();if(to==='whatsapp'){waUrl=url;show('done');location.href=waUrl;}},
+  function(){b.disabled=false;if(to==='whatsapp'){waUrl=url;show('done');location.href=waUrl;}else $('tx').textContent='No hay conexión. Intenta otra vez o llámanos.';});}
+$('twa').onclick=function(){leave.call(this,'whatsapp');};$('tcancel').onclick=function(){leave.call(this,'cancelled');};
+$('tclose').onclick=function(){hide('track');if(mine&&FINAL.indexOf(mine.s)>=0){mine=null;keep();}};
+$('minebtn').onclick=function(){show('track');poll();};
+setInterval(function(){if(!document.hidden)poll();},6000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)poll();});
+
 function drawForm(){if(type==='D'&&!DATA.ship.on)type='R';if(type==='R'&&!canR()&&DATA.ship.on)type='D';var D=type==='D',s=shop(),wait=est(D);
  var t=$('ctype');t.textContent='';
  t.appendChild(pill('🛍️ Paso por él',!D,function(){type='R';drawForm();},!canR()));
  t.appendChild(pill('🛵 A domicilio'+(DATA.ship.on?' +'+fmt(DATA.ship.fee):''),D,function(){type='D';drawForm();},!DATA.ship.on));
  $('ctypelbl').textContent=D?((canR()?'':'🛍️ Por ahora no hay pedidos para recoger. ')+(DATA.ship.area?'Entregamos en: '+DATA.ship.area+'. ':'')+(DATA.ship.min?'Pedido mínimo: '+fmt(DATA.ship.min)+'.':'')):(DATA.ship.on?'Recoges en: '+DATA.addr:'🛵 Por ahora no hay envío a domicilio.');
- $('ship').style.display=D?'':'none';
+ $('ship').style.display=D?'':'none';$('cphone').style.display=D||direct()?'':'none';if(!$('send').disabled)$('send').textContent=sendLbl();
  $('cwhenh').textContent=D?'¿Para cuándo lo quieres?':'¿Cuándo pasas por él?';
  var w=$('cwhen');w.textContent='';if(pick>0&&(!s.open||pick<wait))pick=0;
  (s.open?(D?[0,45,60,-1]:[0,15,20,30,45,60,-1]):[0,-1]).filter(function(n){return n<=0||n>=wait;}).forEach(function(n){w.appendChild(pill(n===-1?'🕒 Elegir hora':n===0?(s.open?'Lo antes posible':'En cuanto abran'):n===60?'En 1 hora':'En '+n+' min',pick===n,function(){pick=n;drawForm();}));});
  $('ctime').style.display=pick===-1?'block':'none';var wt=whenText();$('cwhenlbl').textContent=wt?(D?'Te lo llevamos ':'Pasas por tu pedido ')+wt+'.'+(wait?' ⏳ Hay mucha gente: calcula '+dur(wait)+'.':''):'';
  var p=$('cpay');p.textContent='';[['E','💵 Efectivo'],['T','🏦 Transferencia'],['C',D?'💳 Tarjeta sin contacto':'💳 Tarjeta']].forEach(function(o){p.appendChild(pill(o[1],pay===o[0],function(){pay=o[0];drawForm();}));});
- $('cpaylbl').textContent=pay==='T'?'Te mandamos los datos de la cuenta por WhatsApp.':pay==='C'?(D?'Solo pago sin contacto: acercas tu tarjeta, celular o reloj a la terminal al recibir.':'Pagas en la terminal al recoger.'):'';
+ $('cpaylbl').textContent=pay==='T'?(direct()&&DATA.tr?'Al aceptar tu pedido te mostramos aquí los datos de la cuenta.':'Te mandamos los datos de la cuenta por WhatsApp.'):pay==='C'?(D?'Solo pago sin contacto: acercas tu tarjeta, celular o reloj a la terminal al recibir.':'Pagas en la terminal al recoger.'):'';
  var cash=D&&pay==='E';$('cash').style.display=cash?'':'none';
  if(cash){var T=total(),b=$('cbill');b.textContent='';if(bill>0&&bill<T)bill=null;
   b.appendChild(pill('Exacto',bill===0,function(){bill=0;drawForm();}));
@@ -430,7 +487,8 @@ function check(){var D=type==='D';
  if(cart.some(problem))return ['Hay algo en tu pedido que ya no está disponible. Está marcado en rojo arriba.','lines'];
  if(D&&DATA.ship.min&&goods()<DATA.ship.min)return ['El pedido mínimo a domicilio es de '+fmt(DATA.ship.min)+' en productos.'];
  if(!clean($('cname').value))return ['Escribe tu nombre para que te identifiquemos.','cname'];
- if(D){if(tel().length!==10)return ['Escribe tu teléfono a 10 dígitos, por si el repartidor necesita llamarte.','cphone'];
+ if((D||direct())&&tel().length!==10)return ['Escribe tu teléfono a 10 dígitos, por si necesitamos llamarte.','cphone'];
+ if(D){
   if(!clean($('cstreet').value))return ['Escribe la calle y el número.','cstreet'];
   if(!/\d|s\/?n\b/i.test($('cstreet').value))return ['Falta el número de la casa (o escribe "S/N").','cstreet'];
   if(!clean($('ccol').value))return ['Escribe tu colonia.','ccol'];}
@@ -443,7 +501,8 @@ function message(){var D=type==='D',m='Hola, quiero hacer este pedido en '+DATA.
  cart.forEach(function(c){m+=c.qty+' x '+MENU[c.id].n+' - '+fmt(unit(c)*c.qty)+'\n';var d=detail(c);if(d)m+='   '+d+'\n';});
  m+='\n';if(D)m+='Productos: '+fmt(goods())+'\nEnvío: '+fmt(fee())+'\n';
  m+='*Total: '+fmt(total())+'*\n\n*Tipo: '+(D?'A domicilio':'Para recoger en sucursal')+'*\nNombre: '+clean($('cname').value)+'\n';
- if(D){m+='Teléfono: '+tel()+'\nDirección: '+clean($('cstreet').value)+'\nColonia: '+clean($('ccol').value)+'\n';
+ if(D||direct())m+='Teléfono: '+tel()+'\n';
+ if(D){m+='Dirección: '+clean($('cstreet').value)+'\nColonia: '+clean($('ccol').value)+'\n';
   var r=clean($('crefs').value);if(r)m+='Referencias: '+r+'\n';if(geo)m+='Ubicación: '+geo+'\n';}
  m+=(D?'Entrega: ':'Recoger: ')+whenText()+'\nPago: '+PAY[pay]+(D&&pay==='C'?' sin contacto':'');
  if(D&&pay==='E'){var b=bill===-1?Math.round($('cbillx').value*100):bill;m+=b>total()?' · paga con '+fmt(b)+' · cambio '+fmt(b-total()):' · pago exacto';}
@@ -451,18 +510,26 @@ function message(){var D=type==='D',m='Hola, quiero hacer este pedido en '+DATA.
 var waUrl='';
 function fail(e){$('err').textContent=e[0];var f=e[1]&&$(e[1]);if(f){f.scrollIntoView({block:'center',behavior:'smooth'});if(/^(INPUT|TEXTAREA)$/.test(f.tagName))f.focus({preventScroll:true});}}
 $('send').onclick=function(){var b=this,e=check();$('err').textContent='';if(e)return fail(e);
+ if(mine&&mine.s==='new'&&direct())return fail(['Ya tienes un pedido esperando respuesta. Espera a que te contestemos o cancélalo.']);
  var before=total(),was=type,wb=est(was==='D');b.disabled=true;b.textContent='Revisando…';
- refresh(4000).then(function(){b.disabled=false;b.textContent='Enviar por WhatsApp';var e2=check();if(e2)return fail(e2);
+ refresh(4000).then(function(){b.disabled=false;b.textContent=sendLbl();var e2=check();if(e2)return fail(e2);
   if(type!==was)return fail([type==='D'?'Ya no hay pedidos para recoger: ahora solo a domicilio. Revisa tu pedido.':'Ya no hay envío a domicilio: ahora solo para recoger. Revisa tu pedido.','ctype']);
   if(est(type==='D')>wb)return fail(['Ahora hay mucha gente: el tiempo estimado es de '+dur(est(type==='D'))+'. Si estás de acuerdo, toca Enviar otra vez.']);
   if(total()!==before)return fail(['Los precios se acaban de actualizar: ahora son '+fmt(total())+'. Si estás de acuerdo, toca Enviar otra vez.']);
   store('tlt_me',{type:type,name:$('cname').value,phone:$('cphone').value,street:$('cstreet').value,col:$('ccol').value,refs:$('crefs').value});
-  waUrl='https://wa.me/'+DATA.wa+'?text='+encodeURIComponent(message());hide('sheet');show('done');location.href=waUrl;});};
+  waUrl='https://wa.me/'+DATA.wa+'?text='+encodeURIComponent(message());
+  function byWa(){hide('sheet');show('done');location.href=waUrl;}
+  if(!direct())return byWa();
+  b.disabled=true;b.textContent='Enviando…';
+  return sendDirect(message()).then(function(r){b.disabled=false;b.textContent=sendLbl();
+   if(r==='ok'){hide('sheet');cart=[];$('cnote').value='';pick=0;pay='';bill=null;sync();drawTrack();show('track');window.scrollTo(0,0);return;}
+   if(r==='busy')return fail(['Hay demasiados pedidos en este momento. Espera unos minutos o llámanos.']);
+   byWa();});});};
 $('dagain').onclick=function(){location.href=waUrl;};
 $('dnew').onclick=function(){cart=[];$('cnote').value='';pick=0;pay='';bill=null;sync();hide('done');window.scrollTo(0,0);};
 $('barbtn').onclick=function(){drawForm();show('sheet');};$('close').onclick=function(){hide('sheet');};
 
-function render(){drawMenu();var n=count();$('bar').style.display=n&&DATA.wa?'block':'none';$('barbtn').textContent='🛒 Ver mi pedido ('+n+') · '+fmt(goods());
+function render(){drawMenu();var n=count();$('how3').textContent=direct()?'Envía tu pedido y sigue cómo va':'Envía tu pedido por WhatsApp';$('bar').style.display=n&&(DATA.wa||direct())?'block':'none';$('barbtn').textContent='🛒 Ver mi pedido ('+n+') · '+fmt(goods());
  var x=$('lines');x.textContent='';cart.forEach(function(c){var p=MENU[c.id],d=el('div','line'),l=el('div','l'),bad=problem(c);
   l.appendChild(el('b','',(p?p.n:'Platillo')+' · '+fmt(unit(c)*c.qty)));l.appendChild(el('small','',detail(c)));if(bad)l.appendChild(el('small','bad','⚠️ '+bad));
   d.appendChild(l);d.appendChild(qtyBox(c.qty,function(){c.qty--;sync();},function(){c.qty++;sync();},!!bad||c.qty>=20));x.appendChild(d);});
@@ -490,6 +557,6 @@ if(navigator.share){$('sh-native').style.display='';$('sh-native').onclick=funct
 $('sh-dl').onclick=function(){hide('shsheet');window.print();};
 $('sharebtn').onclick=function(){show('shsheet');};$('shclose').onclick=function(){hide('shsheet');};
 
-index();drawInfo();stat();render();refresh();
+index();drawInfo();stat();render();drawTrack();poll();refresh();
 })();
 </script></body></html>
