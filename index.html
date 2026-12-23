@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SgqqpjTCRncQfqxCkA7zV4xELJWgIc0YiUIBDH4GDwU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://gortkyjmvamltknffiwn.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yp7ZZO6wJwaFldSIudsKh5ah06BzrvP423ni7xC6G6A='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://gortkyjmvamltknffiwn.supabase.co; base-uri 'none'; form-action 'none'">
 <title>TORTAS LAS TRADICIONALES · Menú</title>
 <meta name="description" content="Menú y precios de TORTAS LAS TRADICIONALES, sucursal EJE">
 <meta property="og:title" content="TORTAS LAS TRADICIONALES · Menú">
@@ -270,7 +270,7 @@ footer{background:var(--head);color:#cfccbf;font-size:.88rem;text-align:center;p
 <div class="sheet" id="fact" role="dialog" aria-modal="true" aria-labelledby="ft"><div class="box">
 <h3 id="ft">Datos para tu factura</h3>
 <div id="fform">
-<p class="shsub">Escríbelos igual que en tu Constancia de Situación Fiscal.</p>
+<p class="shsub"><b>Tu factura se hace en un plazo de 1 a 3 días hábiles.</b></p><p class="shsub">Escribe tus datos igual que en tu Constancia de Situación Fiscal.</p>
 <h4 data-i="receipt">¿Qué compra vas a facturar?</h4>
 <div class="pills" id="fwhich"></div>
 <div id="ftick"><label class="f1">Código para facturar<input id="fcode" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ej. K7QF-2M9X"></label><p class="shsub">Viene al final de tu ticket pagado.</p></div>
@@ -653,7 +653,7 @@ function drawForm(){if(type==='D'&&!DATA.ship.on)type='R';if(type==='R'&&!canR()
   b.appendChild(pill('Otra cantidad',bill===-1,function(){bill=-1;drawForm();$('cbillx').focus();}));$('cbillx').style.display=bill===-1?'block':'none';}
 
  $('winv').style.display=canInv()&&direct()?'':'none';var iv=$('cinv');iv.textContent='';[['No',false],['Sí, quiero factura',true]].forEach(function(o){iv.appendChild(pill(o[0],wantInv===o[1],function(){wantInv=o[1];drawForm();}));});
- $('cinvlbl').textContent=wantInv?'Cuando te entreguemos y pagues, aquí mismo te pedimos tus datos fiscales.':'';
+ $('cinvlbl').textContent=wantInv?'Cuando te entreguemos y pagues, aquí mismo te pedimos tus datos fiscales. La factura tarda de 1 a 3 días hábiles.':'';
  drawSums();}
 function drawSums(){var s=$('sums');s.textContent='';
  if(type==='D'){[['Productos',goods()],['Envío',fee()]].forEach(function(r){var d=el('div');d.appendChild(el('span','',r[0]));d.appendChild(el('span','',fmt(r[1])));s.appendChild(d);});}
@@ -793,7 +793,7 @@ $('fsend').onclick=function(){var b=this,e=checkFact(),er=$('ferr');er.textConte
   if(r!=='ok')return back('Revisa tus datos: alguno no es válido.');
   if(F.web){if(last&&last.id===F.src.id){last.inv='sent';store('tlt_last',last);}if(mine&&mine.id===F.src.id){mine.inv='sent';keep();}}
   $('fform').style.display='none';$('fok').style.display='';$('fsend').style.display='none';var h=$('fhub');h.textContent='';h.appendChild(svg('check'));
-  $('fokt').textContent='Recibimos tu solicitud. Te mandamos tu factura '+(mail?'al correo ':'por WhatsApp al ')+to+' en cuanto esté lista.';chime('delivered');},
+  $('fokt').textContent='Recibimos tu solicitud. Te mandamos tu factura '+(mail?'al correo ':'por WhatsApp al ')+to+' en un plazo de 1 a 3 días hábiles.';chime('delivered');},
   function(){back('No hay conexión. Intenta otra vez.');});};
 $('fclose').onclick=function(){hide('fact');};$('tfac').onclick=function(){openFact(true);};$('fbtn').onclick=function(){openFact();};
 var hashed=false;function drawFbtn(){drawAcct();drawPn();if(!privd&&location.hash==='#privacidad'){privd=true;openPriv();}var on=canInv();$('fbtn').style.display=on?'':'none';if(on&&!hashed&&location.hash==='#factura'){hashed=true;openFact();}}
