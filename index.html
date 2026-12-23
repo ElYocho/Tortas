@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LdZIW6AdhPDbAP5Dv6QLGXd/9+vH79MQowPRUy00X/Q='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://gortkyjmvamltknffiwn.supabase.co; base-uri 'none'; form-action 'none'">
 <title>TORTAS LAS TRADICIONALES · Menú</title>
 <meta name="description" content="Menú y precios de TORTAS LAS TRADICIONALES, sucursal EJE">
 <meta property="og:title" content="TORTAS LAS TRADICIONALES · Menú">
@@ -165,6 +166,9 @@ footer{background:var(--head);color:#cfccbf;font-size:.88rem;text-align:center;p
 .box select{display:block;width:100%;min-height:50px;margin-top:8px;padding:12px;border:1px solid var(--soft);border-radius:3px;background:var(--bg);color:var(--ink);font:inherit}
 .box label.f1{display:block;margin-top:14px;font-size:.9rem;font-weight:600}.box label.ck{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:14px}.box label.ck input{width:22px;height:22px;margin:0;flex:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.ferr{color:var(--bad);font-weight:700;margin-top:12px}.ferr:empty{display:none}
+.ac{padding:14px 0;border-bottom:1px solid var(--rule)}.ac .r{align-items:baseline}.ac p{margin:4px 0;color:var(--soft);font-size:.93rem}.ac .st{color:var(--ok);font-weight:700}.ac .st.no{color:var(--bad)}.ac .pills{margin-top:10px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:50px;margin:16px 0 10px;background:#fff;color:#1c1b17;border:1px solid #747775;border-radius:3px;font-weight:600;cursor:pointer}.gbtn svg{width:20px;height:20px}
+.lnk{padding:12px 0;border:0;background:none;color:var(--soft);text-decoration:underline;cursor:pointer;font-size:.92rem}footer .lnk{display:block;margin:6px auto 0}.pn{margin:14px 0 0;color:var(--soft);font-size:.85rem;line-height:1.45}.pn .lnk{padding:4px 0;font-size:inherit}.pv h4{margin:18px 0 4px}.pv p{margin:0 0 6px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(min-width:820px){main{display:grid;grid-template-columns:1fr 1fr;column-gap:56px;align-items:start}h2,.note,.extras{grid-column:1/-1}.sheet{align-items:center}.big{max-width:640px}.info{display:grid;grid-template-columns:1fr 1fr;column-gap:56px}}
 @media(max-width:480px){.big a,.big button{flex-direction:column;gap:4px;padding:11px 2px;font-size:.82rem}}
@@ -182,6 +186,7 @@ footer{background:var(--head);color:#cfccbf;font-size:.88rem;text-align:center;p
 <dl class="info" id="info"></dl>
 <button class="mine" id="minebtn" type="button"></button>
 <button class="btn fbtn" data-i="file" id="fbtn" type="button" style="display:none">Facturar mi compra</button>
+<button class="btn fbtn" id="abtn" type="button" style="display:none"></button>
 <p class="how">Elige tus platillos, quítales o agrégales lo que quieras y <span id="how3">envía tu pedido por WhatsApp</span>.</p>
 <nav id="tabs" aria-label="Categorías"></nav>
 <main id="menu"></main>
@@ -230,6 +235,7 @@ footer{background:var(--head);color:#cfccbf;font-size:.88rem;text-align:center;p
 <textarea id="cnote" rows="2" maxlength="200" placeholder="Notas para todo el pedido"></textarea>
 <div id="winv"><h4 data-i="file">¿Necesitas factura?</h4><div class="pills" id="cinv"></div><div class="d" id="cinvlbl"></div></div>
 <div id="err" role="alert"></div>
+<p class="pn" data-pn="ped"></p>
 <div class="actions"><button class="btn" id="close" type="button">Seguir pidiendo</button><button class="btn fill" id="send" type="button">Enviar por WhatsApp</button></div>
 </div></div>
 
@@ -245,6 +251,17 @@ footer{background:var(--head);color:#cfccbf;font-size:.88rem;text-align:center;p
 <h3>Falta un paso</h3>
 <p>En WhatsApp toca <b>Enviar</b> para que nos llegue tu pedido. Te contestamos para confirmarlo.</p>
 <div class="actions"><button class="btn" id="dagain" type="button">Abrir WhatsApp otra vez</button><button class="btn fill" id="dnew" type="button">Ya lo envié</button></div>
+</div></div>
+<div class="sheet" id="acct" role="dialog" aria-modal="true" aria-labelledby="at"><div class="box">
+<h3 id="at"></h3>
+<div id="aout"><p>Entra con tu cuenta para ver aquí tus compras, sus tickets y volver a pedir lo mismo con un toque. Es opcional: también puedes pedir sin cuenta.</p>
+<button class="gbtn" id="agoo" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg><span>Continuar con Google</span></button>
+<p class="pn" data-pn="cta"></p></div>
+<div id="ain"><p class="shsub" id="awho"></p><div id="alist"></div></div>
+<div class="ferr" id="aerr" role="alert"></div>
+<div id="adel" style="display:none"><h4>¿Borrar tu cuenta?</h4><p>Se borran de internet tu cuenta y tu lista de compras. No se puede deshacer.</p><div class="actions"><button class="btn" id="adno" type="button">No, regresar</button><button class="btn" id="adyes" type="button">Sí, borrar mi cuenta</button></div></div>
+<div class="actions" id="aacts"><button class="btn" id="aexit" type="button">Cerrar sesión</button><button class="btn fill" id="aclose" type="button">Cerrar</button></div>
+<button class="lnk" id="apriv" type="button">Aviso de privacidad</button> <button class="lnk" id="adelb" type="button">Borrar mi cuenta</button>
 </div></div>
 <div class="sheet" id="ticket" role="dialog" aria-modal="true" aria-labelledby="kt"><div class="box">
 <h3 id="kt">Tu ticket</h3><div class="tk" id="tk"></div>
@@ -269,13 +286,17 @@ footer{background:var(--head);color:#cfccbf;font-size:.88rem;text-align:center;p
 <label class="f1" id="fmaill">Correo<input id="fmail" type="email" autocomplete="email" maxlength="120" placeholder="nombre@correo.com"></label>
 <label class="f1" id="ftell">WhatsApp a 10 dígitos<input id="ftel" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16"></label>
 <label class="ck"><input type="checkbox" id="fkeep"><span>Recordar mis datos en este teléfono</span></label>
-<div class="ferr" id="ferr" role="alert"></div></div>
+<div class="ferr" id="ferr" role="alert"></div><p class="pn" data-pn="fac"></p></div>
 <div id="fok" class="trk" style="display:none"><div class="scene"><div class="hub end" id="fhub"></div></div><p id="fokt" role="status"></p></div>
 <div class="actions"><button class="btn" id="fclose" type="button">Cerrar</button><button class="btn fill" id="fsend" type="button">Pedir mi factura</button></div>
 </div></div>
 <div class="sheet" id="conf" role="dialog" aria-modal="true" aria-labelledby="cft"><div class="box">
 <h3 id="cft">Revisa tu pedido</h3><div class="cd" id="cfcd"><b id="cfn" aria-hidden="true"></b><span id="cfx" role="status"></span></div><dl class="cf" id="cf"></dl><div class="total"><span>Total</span><span id="cftot"></span></div>
 <div class="actions"><button class="btn" id="cfno" type="button">Corregir</button><button class="btn fill" id="cfok" type="button"></button></div>
+</div></div>
+<div class="sheet" id="priv" role="dialog" aria-modal="true" aria-labelledby="pvt"><div class="box pv">
+<h3 id="pvt">Aviso de privacidad</h3><div id="pvb"></div>
+<div class="actions"><button class="btn fill" id="pvclose" type="button">Cerrar</button></div>
 </div></div>
 <div class="sheet" id="shsheet"><div class="box"><h3>Comparte el menú</h3><p class="shsub">Mándaselo a quien se le antoje una buena torta</p>
 <div class="share" id="sharepanel">
@@ -290,7 +311,7 @@ footer{background:var(--head);color:#cfccbf;font-size:.88rem;text-align:center;p
 <button class="tile" data-i="save" id="sh-dl" type="button">Descargar</button>
 <button class="tile" data-i="out" id="sh-native" type="button" style="display:none">Más opciones…</button>
 </div><div class="actions"><button class="btn" id="shclose" type="button">Cerrar</button></div></div></div>
-<footer><b>Tortas desde 1945</b>Precios sujetos a cambio sin previo aviso<span id="upd"></span></footer>
+<footer><b>Tortas desde 1945</b>Precios sujetos a cambio sin previo aviso<span id="upd"></span><button class="lnk" id="fpriv" type="button">Aviso de privacidad</button></footer>
 <script>
 (function(){
 'use strict';
@@ -511,7 +532,7 @@ $('cok').onclick=function(){cur.note=clean($('cnote2').value);
 function show(i){$(i).style.display='flex';document.body.style.overflow='hidden';}
 function hide(i){$(i).style.display='none';if(i==='conf')stopConf();
  if(![].some.call(document.querySelectorAll('.sheet'),function(x){return x.style.display==='flex';}))document.body.style.overflow='';}
-['cust','sheet','shsheet','track','ticket','conf'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===this)hide(i);});});
+['cust','sheet','shsheet','track','ticket','conf','acct','priv'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===this)hide(i);});});
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=[].filter.call(document.querySelectorAll('.sheet'),function(x){return x.style.display==='flex';}).pop();if(o)hide(o.id);});
 
 /* ---- sonidos: uno distinto por cada paso del pedido. El navegador solo deja sonar después de que el cliente toca algo ---- */
@@ -550,9 +571,9 @@ var wantInv=false;function canInv(){return DATA.invoice===true&&!!LIVE.url&&!!wi
 function sendLbl(){return direct()?'Enviar pedido':'Enviar por WhatsApp';}
 function uuid(){var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
  var h=[].map.call(b,function(x){return (x<16?'0':'')+x.toString(16);}).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
-function rpc(n,body){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort();},10000);
- return fetch(LIVE.url+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:LIVE.key,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:c?c.signal:undefined})
-  .then(function(r){clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json();},function(e){clearTimeout(t);throw e;});}
+function rpc(n,body,tok){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort();},10000);
+ return fetch(LIVE.url+'/rest/v1/rpc/'+n,{method:'POST',headers:Object.assign({apikey:LIVE.key,'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify(body),cache:'no-store',signal:c?c.signal:undefined})
+  .then(function(r){clearTimeout(t);if(!r.ok){var x=new Error(r.status);x.code=r.status;throw x;}return r.json();},function(e){clearTimeout(t);throw e;});}
 var DONE=['accepted','ready','onway','delivered'];
 var last=store('tlt_last');if(!last||!last.id||!last.t||Date.now()-last.t.at>30*864e5)last=null;
 function keep(){store('tlt_mine',mine);
@@ -563,7 +584,7 @@ function keep(){store('tlt_mine',mine);
 function sendDirect(text){var id=uuid(),b={p_id:id,p_branch:LIVE.id,p_data:{text:text,phone:tel()}};
  /* el mismo id: si la primera sí llegó, la segunda no lo duplica */
  return rpc('web_order_new',b).catch(function(){return rpc('web_order_new',b);}).then(function(r){
-  if(r!=='ok')return r;mine={id:id,at:Date.now(),wa:waUrl,D:type==='D',when:pick===0?'':whenText(),pay:pay,s:'new',t:snap(),inv:wantInv&&canInv()?'want':''};keep();chime('new');return 'ok';},
+  if(r!=='ok')return r;mine={id:id,at:Date.now(),wa:waUrl,D:type==='D',when:pick===0?'':whenText(),pay:pay,s:'new',t:snap(),inv:wantInv&&canInv()?'want':''};keep();later(id,mine.t);chime('new');return 'ok';},
   function(){return rpc('web_order_cancel',{p_id:id,p_to:'whatsapp'}).catch(function(){}).then(function(){return 'fail';});});}
 function poll(){if(!mine||FINAL.indexOf(mine.s)>=0)return Promise.resolve();var id=mine.id;
  return rpc('web_order_status',{p_id:id}).then(function(r){if(!mine||mine.id!==id||!r)return;
@@ -689,7 +710,7 @@ var cfT=0,cfLeft=0,cfTotal=0;
 function stopConf(){clearInterval(cfT);cfT=0;}
 function addr(){return type==='D'?clean($('cstreet').value)+', '+clean($('ccol').value):'';}
 function payText(){var D=type==='D',t=PAY[pay]+(D&&pay==='C'?' sin contacto':'');if(D&&pay==='E'){var b=bill===-1?Math.round($('cbillx').value*100):bill;t+=b>total()?' · pagas con '+fmt(b)+' · cambio '+fmt(b-total()):' · pago exacto';}return t;}
-function snap(){return {at:Date.now(),lines:cart.map(function(c){return {q:c.qty,n:MENU[c.id].n,d:detail(c),c:unit(c)*c.qty};}),fee:fee(),total:total(),D:type==='D',name:clean($('cname').value),addr:addr(),when:whenText(),pay:payText()};}
+function snap(){return {at:Date.now(),lines:cart.map(function(c){return {q:c.qty,n:MENU[c.id].n,d:detail(c),c:unit(c)*c.qty};}),fee:fee(),total:total(),D:type==='D',name:clean($('cname').value),addr:addr(),when:whenText(),pay:payText(),c:JSON.parse(JSON.stringify(cart))};}
 function openConf(before){var d=$('cf'),x=snap();d.textContent='';cfTotal=before;
  function put(k,v,sm){var r=el('div'),y=el('dd','',v);if(sm)y.appendChild(el('small','',sm));r.appendChild(el('dt','',k));r.appendChild(y);d.appendChild(r);}
  x.lines.forEach(function(l,i){put(i?'':'Pedido',l.q+' × '+l.n+' · '+fmt(l.c),l.d);});
@@ -715,7 +736,7 @@ function doSend(){if($('conf').style.display!=='flex')return;hide('conf');var b=
 
 /* ---- ticket digital ---- */
 function longDate(ms){return new Date(ms).toLocaleString('es-MX',{timeZone:'America/Mexico_City',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});}
-function drawTicket(t){var k=$('tk'),rs=el('div','rows');k.textContent='';k.appendChild(el('div','awn'));k.appendChild(el('h4','',DATA.name));
+var tkNow=null;function drawTicket(t){tkNow=t;var k=$('tk'),rs=el('div','rows');k.textContent='';k.appendChild(el('div','awn'));k.appendChild(el('h4','',DATA.name));
  if(DATA.branch)k.appendChild(el('p','','Sucursal '+DATA.branch));k.appendChild(el('p','',DATA.addr+', '+DATA.city));if(DATA.tel)k.appendChild(el('p','','Tel. '+phone(DATA.tel)));
  k.appendChild(el('div','band',t.D?'PEDIDO A DOMICILIO':'PEDIDO PARA RECOGER'));k.appendChild(el('p','',longDate(t.at)));k.appendChild(el('p','','Cliente: '+t.name));if(t.addr)k.appendChild(el('p','',t.addr));
  t.lines.forEach(function(l){rs.appendChild(row(l.q+' × '+l.n,fmt(l.c)));if(l.d)rs.appendChild(el('small','',l.d));});if(t.D)rs.appendChild(row('Envío',t.fee?fmt(t.fee):'Gratis'));k.appendChild(rs);
@@ -725,7 +746,7 @@ function ticketText(t){return DATA.name+'\n'+longDate(t.at)+'\n\n'+t.lines.map(f
 $('ttk').onclick=function(){if(!mine||!mine.t)return;drawTicket(mine.t);show('ticket');};
 $('kclose').onclick=function(){hide('ticket');};
 $('kprint').onclick=function(){document.body.classList.add('ptk');window.print();setTimeout(function(){document.body.classList.remove('ptk');},500);};
-$('kshare').onclick=function(){var x=mine&&mine.t;if(x)navigator.share({title:'Ticket de '+DATA.name,text:ticketText(x)}).catch(function(){});};if(!navigator.share)$('kshare').style.display='none';
+$('kshare').onclick=function(){var x=tkNow;if(x)navigator.share({title:'Ticket de '+DATA.name,text:ticketText(x)}).catch(function(){});};if(!navigator.share)$('kshare').style.display='none';
 
 /* ---- facturar: del pedido que se acaba de hacer o de un ticket de la tienda. Las opciones son las mismas de InvoicesScreen.kt ---- */
 var REG=[['601 General de Ley Personas Morales',1],['603 Personas Morales sin fines de lucro',1],['622 Actividades Agrícolas, Ganaderas, Silvícolas y Pesqueras',1],['605 Sueldos y Salarios',0],['606 Arrendamiento',0],['608 Demás ingresos',0],['612 Personas Físicas con Actividades Empresariales',0],['616 Sin obligaciones fiscales',0],['621 Incorporación Fiscal',0],['625 Plataformas Tecnológicas',0],['626 Régimen Simplificado de Confianza',2]];
@@ -774,7 +795,80 @@ $('fsend').onclick=function(){var b=this,e=checkFact(),er=$('ferr');er.textConte
   $('fokt').textContent='Recibimos tu solicitud. Te mandamos tu factura '+(mail?'al correo ':'por WhatsApp al ')+to+' en cuanto esté lista.';chime('delivered');},
   function(){back('No hay conexión. Intenta otra vez.');});};
 $('fclose').onclick=function(){hide('fact');};$('tfac').onclick=function(){openFact(true);};$('fbtn').onclick=function(){openFact();};
-var hashed=false;function drawFbtn(){var on=canInv();$('fbtn').style.display=on?'':'none';if(on&&!hashed&&location.hash==='#factura'){hashed=true;openFact();}}
+var hashed=false;function drawFbtn(){drawAcct();drawPn();if(!privd&&location.hash==='#privacidad'){privd=true;openPriv();}var on=canInv();$('fbtn').style.display=on?'':'none';if(on&&!hashed&&location.hash==='#factura'){hashed=true;openFact();}}
+
+/* ---- cuenta del cliente (opcional, con Google) y sus compras. La nube solo entrega lo suyo: ver supabase/customers.sql ---- */
+var US=store('tlt_user'),SAVE=store('tlt_save')||[],buys=null,aBusy=false;if(!US||!US.r)US=null;
+function canAcct(){return DATA.accounts===true&&window.top===window.self&&!!LIVE.url&&!!window.fetch&&!!(window.crypto&&crypto.subtle);}
+function b64(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function auth(p,body,tok){return fetch(LIVE.url+'/auth/v1/'+p,{method:'POST',headers:Object.assign({apikey:LIVE.key,'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify(body||{}),cache:'no-store'})
+ .then(function(r){if(!r.ok){var x=new Error(r.status);x.code=r.status;throw x;}return r.status===204?null:r.json();});}
+function setMe(j){var u=j.user||{},d=u.user_metadata||{};US={a:j.access_token,r:j.refresh_token,x:Date.now()+((j.expires_in||3600)-90)*1e3,n:clean(d.full_name||d.name||(US&&US.n)||''),e:u.email||(US&&US.e)||''};store('tlt_user',US);}
+function out(){US=null;buys=null;SAVE=[];store('tlt_user',null);store('tlt_save',SAVE);drawAcct();}
+var tokP=null;function token(){if(!US)return Promise.reject(new Error('out'));if(Date.now()<US.x)return Promise.resolve(US.a);
+ var o=store('tlt_user');if(o&&o.r&&o.r!==US.r){US=o;if(Date.now()<US.x)return Promise.resolve(US.a);} /* ya la renovó otra pestaña */
+ return tokP=tokP||auth('token?grant_type=refresh_token',{refresh_token:US.r}).then(function(j){tokP=null;if(!US)throw new Error('out');setMe(j);return US.a;},function(e){tokP=null;if(e.code>=400&&e.code<500&&e.code!==429)out();throw e;});}
+function mineRpc(n,b){return token().then(function(t){return rpc(n,b||{},t);}).catch(function(e){if(e.code===401||e.code===403)out();throw e;});}
+function login(){var er=$('aerr');er.textContent='';
+ if(/FBAN|FBAV|Instagram|; wv\)/.test(navigator.userAgent)){er.textContent='Google no deja entrar desde aquí. Abre esta página en Chrome o Safari.';return;}
+ var v=b64(crypto.getRandomValues(new Uint8Array(32)));$('agoo').disabled=true;
+ crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(h){store('tlt_pkce',{v:v,at:Date.now()});
+  go(LIVE.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)+'&code_challenge='+b64(h)+'&code_challenge_method=s256');}).catch(function(){$('agoo').disabled=false;er.textContent='No se pudo abrir Google. Intenta otra vez.';});}
+function go(u){location.href=u;}
+/* regreso de Google: el código solo sirve junto con la clave que se quedó en este teléfono */
+function back(){var q=new URLSearchParams(location.search),c=q.get('code'),er=q.get('error'),k=store('tlt_pkce');if(!c&&!er)return;
+ history.replaceState(null,'',location.pathname);store('tlt_pkce',null);show('acct');drawAcct();
+ if(er||!k||Date.now()-k.at>10*60e3){$('aerr').textContent=er==='access_denied'?'No entraste a tu cuenta. Puedes pedir sin ella.':'No se pudo entrar. Intenta otra vez.';return;}
+ aBusy=true;drawAcct();auth('token?grant_type=pkce',{auth_code:c,code_verifier:k.v}).then(function(j){aBusy=false;setMe(j);if(mine&&mine.t&&(mine.s==='new'||DONE.indexOf(mine.s)>=0))later(mine.id,mine.t);loadBuys();},
+  function(){aBusy=false;drawAcct();$('aerr').textContent='No se pudo entrar. Intenta otra vez.';});}
+/* el pedido se guarda en su cuenta; si se va el internet, se intenta al volver */
+function later(id,t){if(!US)return;SAVE=SAVE.filter(function(x){return x.id!==id;}).concat({id:id,t:t}).slice(-10);store('tlt_save',SAVE);flushBuys();}
+var flP=null;function flushBuys(){if(!US||!SAVE.length)return Promise.resolve();if(flP)return flP;var x=SAVE[0];
+ return flP=mineRpc('my_order_save',{p_id:x.id,p_ticket:x.t}).then(function(){flP=null;SAVE=SAVE.filter(function(y){return y.id!==x.id;});store('tlt_save',SAVE);buys=null;return flushBuys();},function(){flP=null;});}
+function loadBuys(){if(!US)return;$('aerr').textContent='';aBusy=true;drawAcct();
+ return flushBuys().then(function(){return mineRpc('my_orders');}).then(function(r){aBusy=false;
+  if(r&&r.staff){var t=US.a;out();auth('logout?scope=local',{},t).catch(function(){});$('aerr').textContent='Esa cuenta es la del punto de venta. Entra con otra.';return;}
+  buys=(r&&r.list||[]).filter(function(b){return b&&b.t&&Array.isArray(b.t.lines);});drawAcct();},
+  function(){aBusy=false;drawAcct();$('aerr').textContent=US?'No hay conexión. Intenta otra vez.':'Tu sesión terminó. Entra otra vez.';});}
+function drawAcct(){var b=$('abtn'),on=canAcct();b.style.display=on?'':'none';var lb=US?'Mis compras':'Entrar y ver mis compras';if(b.getAttribute('data-t')!==lb){b.setAttribute('data-t',lb);b.textContent='';b.appendChild(svg('user'));b.appendChild(el('span','',lb));}
+ if($('acct').style.display!=='flex')return;
+ $('at').textContent=US?'Mis compras':'Tu cuenta';$('aout').style.display=US||aBusy?'none':'';$('ain').style.display=US||aBusy?'':'none';$('aexit').style.display=US?'':'none';$('adelb').style.display=US?'':'none';$('agoo').disabled=false;
+ $('awho').textContent=US?(US.n?US.n+' · ':'')+US.e:'';var l=$('alist');l.textContent='';if(aBusy){l.appendChild(el('p','','Un momento…'));return;}if(!US||!buys)return;
+ if(!buys.length)l.appendChild(el('p','','Todavía no hay compras. Aquí van a aparecer los pedidos que hagas en la página con tu sesión abierta.'));
+ buys.forEach(function(x){var t=x.t,d=el('div','ac'),no=x.status==='cancelled'||x.status==='rejected'||x.status==='whatsapp',ps=el('div','pills'),at=Date.parse(x.at)||t.at;
+  d.appendChild(row(longDate(at),fmt(+t.total||0)));d.appendChild(el('p','',t.lines.map(function(i){return i.q+' × '+i.n;}).join(', ')));
+  var st={cancelled:'Cancelado',rejected:'No se pudo preparar',whatsapp:'Se mandó por WhatsApp',delivered:'Entregado'}[x.status]||(Date.now()-at<12*3600e3?{'new':'Enviado',accepted:'En preparación',ready:'Listo',onway:'En camino'}[x.status]:'')||'';if(st)d.appendChild(el('p','st'+(no?' no':''),st));
+  if(!no)ps.appendChild(ip('receipt',pill('Ver ticket',false,function(){drawTicket(t);show('ticket');})));
+  if(Array.isArray(t.c)&&t.c.length)ps.appendChild(ip('cart',pill('Volver a pedir',false,function(){again(t.c);})));
+  d.appendChild(ps);l.appendChild(d);});}
+/* lo que ya no hay o cambió no se agrega; los precios son siempre los de hoy */
+function again(c){var ok=0,all=0;c.forEach(function(x){var q=Math.min(20,Math.max(1,x.qty|0)),y;all++;try{y={id:x.id,ch:x.ch.map(String),rem:x.rem.map(String),add:x.add.map(String),note:clean(x.note).slice(0,140),qty:q};if(problem(y))return;}catch(e){return;}
+  var k=key(y),z=cart.filter(function(w){return key(w)===k;})[0];if(z)z.qty=Math.min(20,z.qty+q);else cart.push(y);ok++;});
+ if(!ok){$('aerr').textContent='Hoy no tenemos lo de ese pedido.';return;}sync();hide('acct');show('sheet');toast(ok<all?'Algo ya no está disponible y no se agregó':'Agregado a tu pedido');}
+$('abtn').onclick=function(){$('aerr').textContent='';ask(false);show('acct');if(US)loadBuys();else drawAcct();};
+$('agoo').onclick=login;$('aclose').onclick=function(){hide('acct');};
+$('aexit').onclick=function(){var t=US&&US.a;out();if(t)auth('logout?scope=local',{},t).catch(function(){});};
+function ask(v){$('adel').style.display=v?'':'none';$('aacts').style.display=v?'none':'';}
+$('adelb').onclick=function(){$('aerr').textContent='';ask(true);$('adel').scrollIntoView({block:'center'});};$('adno').onclick=function(){ask(false);};
+$('adyes').onclick=function(){var b=this;b.disabled=true;mineRpc('my_account_delete').then(function(r){b.disabled=false;ask(false);if(r==='ok'){out();toast('Tu cuenta se borró');}else $('aerr').textContent='No se pudo borrar. Llámanos y te ayudamos.';},function(){b.disabled=false;ask(false);$('aerr').textContent='No hay conexión. Intenta otra vez.';});};
+/* aviso corto donde se escriben los datos y aviso completo: LFPDPPP arts. 15 y 16. Si cambia lo que se guarda, cambia aquí y la fecha */
+var PRIV='22 de diciembre de 2026',privd=false;
+function owner(){return DATA.name+(DATA.branch?', sucursal '+DATA.branch:'')+', con domicilio en '+DATA.addr+', '+DATA.city.replace(/\.$/,'');}
+function drawPn(){document.querySelectorAll('[data-pn]').forEach(function(p){var k=p.getAttribute('data-pn');p.textContent='';
+ p.appendChild(document.createTextNode(owner()+', usa '+{ped:'tu nombre, teléfono y, si es a domicilio, tu dirección para preparar, entregar y cobrar tu pedido y evitar pedidos falsos',fac:'tus datos fiscales y de contacto para hacer y mandarte tu factura',cta:'tu nombre, correo y foto de perfil de Google para abrir tu cuenta y enseñarte tus compras. Nunca recibe tu contraseña'}[k]+'. Los datos viajan cifrados y no se usan para publicidad. Para limitar su uso, llámanos'+(DATA.tel?' al '+phone(DATA.tel):'')+'. '));
+ var b=el('button','lnk','Ver aviso de privacidad completo');b.type='button';b.onclick=openPriv;p.appendChild(b);});}
+function openPriv(){var b=$('pvb'),call=DATA.tel?'llama al '+phone(DATA.tel)+' o ve a la sucursal':'ve a la sucursal';b.textContent='';function sec(h,t){b.appendChild(el('h4','',h));b.appendChild(el('p','',t));}
+ sec('Quién es responsable de tus datos',owner()+'. Este aviso es provisional: falta agregar el nombre legal del responsable. Mientras tanto, puedes pedirlo en la sucursal.');
+ sec('Qué datos usamos','Para tu pedido: nombre, teléfono y, si es a domicilio, dirección, referencias y la ubicación que decidas compartir. Si pides factura: RFC, nombre o razón social, código postal, régimen, uso de la factura y tu correo o WhatsApp. Si entras con Google: tu nombre, correo y foto de perfil.');
+ sec('Datos sensibles','No los pedimos. Si escribes en las notas algo de tu salud, como una alergia, solo se usa para preparar ese pedido; si prefieres no escribirlo, dínoslo por teléfono.');
+ sec('Para qué los usamos','Son necesarios para atenderte: preparar, entregar y cobrar tu pedido, avisarte cómo va, hacer tu factura, aclarar dudas y evitar pedidos falsos. Si desde un teléfono se hacen pedidos falsos, la tienda puede dejar de recibir sus pedidos en línea. La cuenta para ver tus compras es opcional y solo se abre si tú entras. No hacemos publicidad con tus datos ni los vendemos.');
+ sec('Quién más los ve','Quien lleva tu pedido, y nuestro contador si pides factura. La información se guarda con Supabase y la entrada a tu cuenta es con Google; sus servidores pueden estar fuera de México. Si mandas tu pedido o recibes tu factura por WhatsApp o Gmail, también pasa por esos servicios. Fuera de eso no los transferimos, salvo que una autoridad lo pida conforme a la ley.');
+ sec('Cuánto tiempo','La lista de compras de tu cuenta, con sus tickets, se guarda en internet hasta 12 meses o hasta que borres tu cuenta. Los demás datos de pedidos y entregas se quitan de internet a los pocos días, y los fiscales cuando la tienda los recibe. La tienda conserva en su equipo sus ventas y facturas el tiempo que piden las leyes fiscales.');
+ sec('Cómo los protegemos','Viajan cifrados, cada cliente solo puede ver lo suyo y solo el personal de la tienda atiende los pedidos. Si un problema de seguridad te afectara de forma importante, te avisaremos de inmediato.');
+ sec('Limitar su uso o retirar tu permiso','Puedes hacerlo cuando quieras: '+call+'. Tu cuenta y tu lista de compras las borras tú mismo en Mis compras, con Borrar mi cuenta.');
+ sec('Tus derechos','Puedes pedir ver, corregir o cancelar tus datos, u oponerte a su uso. Para eso '+call+', con tu nombre, una identificación, cómo contactarte y qué necesitas. La administración de la tienda atiende tu solicitud: te respondemos en máximo 20 días y, si procede, lo hacemos en los 15 siguientes. Es gratis. Si no quedas conforme, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno.');
+ sec('Cambios a este aviso','Los publicamos en esta misma página, con su fecha. Última actualización: '+PRIV+'.');show('priv');$('priv').firstElementChild.scrollTop=0;}
+$('apriv').onclick=openPriv;$('fpriv').onclick=openPriv;$('pvclose').onclick=function(){hide('priv');};
 $('dagain').onclick=function(){location.href=waUrl;};
 $('dnew').onclick=function(){cart=[];$('cnote').value='';pick=0;pay='';bill=null;sync();hide('done');window.scrollTo(0,0);};
 $('barbtn').onclick=function(){drawForm();show('sheet');};$('close').onclick=function(){hide('sheet');};
@@ -795,7 +889,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){sta
 setInterval(function(){if(!document.hidden){stat();refresh();}},45000);
 
 /* ---- compartir ---- */
-var url=location.href.split('#')[0],title=document.title,e=encodeURIComponent;
+var url=location.href.split(/[?#]/)[0],title=document.title,e=encodeURIComponent;
 function setHref(id,h){$(id).href=h;}
 setHref('sh-wa','https://wa.me/?text='+e(title+' '+url));setHref('sh-fb','https://www.facebook.com/sharer/sharer.php?u='+e(url));
 setHref('sh-x','https://twitter.com/intent/tweet?text='+e(title)+'&url='+e(url));setHref('sh-tg','https://t.me/share/url?url='+e(url)+'&text='+e(title));
@@ -808,6 +902,6 @@ $('sh-dl').onclick=function(){hide('shsheet');window.print();};
 $('shclose').onclick=function(){hide('shsheet');};
 
 document.querySelectorAll('[data-i]').forEach(function(e){pre(e.getAttribute('data-i'),e);});
-index();drawInfo();stat();render();drawTrack();drawFbtn();poll();refresh();
+index();drawInfo();stat();render();drawTrack();drawFbtn();back();flushBuys();poll();refresh();
 })();
 </script></body></html>
