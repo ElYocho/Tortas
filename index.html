@@ -67,6 +67,7 @@ footer{background:var(--head);color:#cfccbf;font-size:.88rem;text-align:center;p
 .box{border-top:7px solid var(--brick);background:var(--bg);width:100%;max-width:600px;max-height:94vh;overflow:auto;padding:24px 20px 0}
 .box h3{margin:0 0 10px;font-size:1.6rem;line-height:1.15;font-weight:700}
 .box h4{display:flex;align-items:center;gap:9px;margin:26px 0 10px;font-size:1rem;font-weight:700}
+#track .actions .btn{display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}
 .box h4 .i{color:var(--ic);width:21px;height:21px}
 .line{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--rule)}
 .l{flex:1;min-width:0}.l small{display:block;color:var(--soft);font-size:.86rem}.l small.bad{color:var(--bad);font-weight:700}
@@ -150,11 +151,25 @@ footer{background:var(--head);color:#cfccbf;font-size:.88rem;text-align:center;p
 .mine{position:relative;overflow:hidden;background:#1c1b17;color:#fff;border-bottom:0;align-items:center;justify-content:center;gap:12px}.mine .i{width:26px;height:26px;color:#f0e37a}
 .mine.go::after{content:"";position:absolute;left:0;bottom:0;width:40%;height:4px;background:var(--gold);animation:slide 1.6s ease-in-out infinite}
 .mine.good{background:#2c6b35}.mine.no{background:#a32015}
+/* confirmar antes de enviar */
+.cf{margin:0}.cf div{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}.cf dt{color:var(--soft)}.cf dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.cf dd small{display:block;color:var(--soft);font-weight:400;font-size:.86rem}
+.cd{position:sticky;top:-24px;z-index:1;display:flex;align-items:center;gap:14px;margin-bottom:8px;padding:12px 14px;background:var(--wash);font-weight:600}.cd b{flex:none;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--gold);color:#1c1b17;font:700 1.6rem Besley,Georgia,serif}.cd b.t{animation:pop .35s}
+/* ticket digital */
+.tk{background:#fff;color:#1c1b17;border:1px solid #dedbce;padding-bottom:18px;text-align:center;font-size:.93rem}.tk .awn{height:30px}.tk h4{display:block;margin:14px 16px 2px;font:700 1.2rem/1.2 Besley,Georgia,serif}.tk p{margin:3px 16px}
+.tk .band{margin:14px 0;padding:8px;background:#1c1b17;color:#fff;font-weight:700;letter-spacing:.04em}
+.tk .rows{margin:0 16px;text-align:left}.tk .r{padding-top:7px}.tk .r b{font:600 .95rem "Libre Franklin",system-ui,sans-serif}.tk .price{color:#1c1b17;font-size:.95rem}.tk .lead{border-color:#8a867a}.tk small{display:block;color:#625f55}
+.tk .big2{display:flex;justify-content:space-between;margin:12px 16px;padding:10px 0;border-block:3px double #1c1b17;font:700 1.5rem Besley,Georgia,serif}
+/* facturar */
+.fbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 40px);max-width:1000px;margin:18px auto 0}.fbtn .i{color:var(--ic)}
+.box select{display:block;width:100%;min-height:50px;margin-top:8px;padding:12px;border:1px solid var(--soft);border-radius:3px;background:var(--bg);color:var(--ink);font:inherit}
+.box label.f1{display:block;margin-top:14px;font-size:.9rem;font-weight:600}.box label.ck{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:14px}.box label.ck input{width:22px;height:22px;margin:0;flex:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.ferr{color:var(--bad);font-weight:700;margin-top:12px}.ferr:empty{display:none}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(min-width:820px){main{display:grid;grid-template-columns:1fr 1fr;column-gap:56px;align-items:start}h2,.note,.extras{grid-column:1/-1}.sheet{align-items:center}.big{max-width:640px}.info{display:grid;grid-template-columns:1fr 1fr;column-gap:56px}}
 @media(max-width:480px){.big a,.big button{flex-direction:column;gap:4px;padding:11px 2px;font-size:.82rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-@media print{.svc,#toast,.awn{display:none}h2{color:#000!important;background:none!important;box-shadow:none!important;border-bottom:3px double #000;padding:0 0 6px}.big,#bar,.sheet,.banner,.mine,.soldout,#tabs,.how,.side,.status{display:none!important}body{background:#fff;color:#000}.hero{padding-top:12px}.hero,.logo-wrap{-webkit-print-color-adjust:exact;print-color-adjust:exact}main{padding-bottom:0}.item{break-inside:avoid;padding:8px 0}}
+@media print{body.ptk>*{display:none!important}body.ptk #ticket{display:block!important;position:static;background:none}body.ptk #ticket .box{max-height:none;overflow:visible;border:0;padding:0;margin:0 auto;max-width:380px}body.ptk #ticket h3,body.ptk #ticket .actions{display:none!important}body.ptk .tk .awn{display:block!important}body.ptk .tk *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.svc,#toast,.awn{display:none}h2{color:#000!important;background:none!important;box-shadow:none!important;border-bottom:3px double #000;padding:0 0 6px}.big,#bar,.sheet,.banner,.mine,.soldout,#tabs,.how,.side,.status{display:none!important}body{background:#fff;color:#000}.hero{padding-top:12px}.hero,.logo-wrap{-webkit-print-color-adjust:exact;print-color-adjust:exact}main{padding-bottom:0}.item{break-inside:avoid;padding:8px 0}}
 </style></head>
 <body>
 <header class="hero">
@@ -166,6 +181,7 @@ footer{background:var(--head);color:#cfccbf;font-size:.88rem;text-align:center;p
 <div class="svc" id="svc"></div><p class="sr" id="avail" role="status"></p>
 <dl class="info" id="info"></dl>
 <button class="mine" id="minebtn" type="button"></button>
+<button class="btn fbtn" data-i="file" id="fbtn" type="button" style="display:none">Facturar mi compra</button>
 <p class="how">Elige tus platillos, quítales o agrégales lo que quieras y <span id="how3">envía tu pedido por WhatsApp</span>.</p>
 <nav id="tabs" aria-label="Categorías"></nav>
 <main id="menu"></main>
@@ -212,12 +228,15 @@ footer{background:var(--head);color:#cfccbf;font-size:.88rem;text-align:center;p
 <input id="cbillx" type="number" inputmode="decimal" min="0" placeholder="¿Con cuánto pagas?" style="display:none" aria-label="Con cuánto pagas"></div>
 <h4 data-i="pen">¿Alguna nota? (opcional)</h4>
 <textarea id="cnote" rows="2" maxlength="200" placeholder="Notas para todo el pedido"></textarea>
+<div id="winv"><h4 data-i="file">¿Necesitas factura?</h4><div class="pills" id="cinv"></div><div class="d" id="cinvlbl"></div></div>
 <div id="err" role="alert"></div>
 <div class="actions"><button class="btn" id="close" type="button">Seguir pidiendo</button><button class="btn fill" id="send" type="button">Enviar por WhatsApp</button></div>
 </div></div>
 
 <div class="sheet" id="track" role="dialog" aria-modal="true" aria-labelledby="tt"><div class="box trk">
 <h3 id="tt"></h3><p id="tx" role="status"></p><div class="scene" id="scene" aria-hidden="true"></div><div id="eta"><div class="eta"><span id="etal"></span><b id="etab"></b></div><div class="bar" id="etap"><i></i></div></div><ol id="ts"></ol><p class="pre" id="tn"></p>
+<div class="actions"><button class="btn" data-i="receipt" id="ttk" type="button">Ver ticket</button><button class="btn" data-i="file" id="tfac" type="button"></button></div>
+<div class="actions"><button class="btn" id="tsnd" type="button"></button></div>
 <div class="actions"><button class="btn fill" id="twa" type="button">Mandarlo por WhatsApp</button></div>
 <div class="actions"><button class="btn" id="tcancel" type="button">Cancelar pedido</button><a class="btn" id="tcall">Llamar</a><button class="btn" id="tclose" type="button">Cerrar</button></div>
 </div></div>
@@ -226,6 +245,37 @@ footer{background:var(--head);color:#cfccbf;font-size:.88rem;text-align:center;p
 <h3>Falta un paso</h3>
 <p>En WhatsApp toca <b>Enviar</b> para que nos llegue tu pedido. Te contestamos para confirmarlo.</p>
 <div class="actions"><button class="btn" id="dagain" type="button">Abrir WhatsApp otra vez</button><button class="btn fill" id="dnew" type="button">Ya lo envié</button></div>
+</div></div>
+<div class="sheet" id="ticket" role="dialog" aria-modal="true" aria-labelledby="kt"><div class="box">
+<h3 id="kt">Tu ticket</h3><div class="tk" id="tk"></div>
+<div class="actions"><button class="btn" id="kprint" type="button">Guardar o imprimir</button><button class="btn" id="kshare" type="button">Compartir</button><button class="btn fill" id="kclose" type="button">Cerrar</button></div>
+</div></div>
+<div class="sheet" id="fact" role="dialog" aria-modal="true" aria-labelledby="ft"><div class="box">
+<h3 id="ft">Datos para tu factura</h3>
+<div id="fform">
+<p class="shsub">Escríbelos igual que en tu Constancia de Situación Fiscal.</p>
+<h4 data-i="receipt">¿Qué compra vas a facturar?</h4>
+<div class="pills" id="fwhich"></div>
+<div id="ftick"><div class="two"><label class="f1">Folio del ticket<input id="ffolio" inputmode="numeric" maxlength="6" placeholder="Ej. 25"></label><label class="f1">Total pagado<input id="ftotal" inputmode="decimal" maxlength="10" placeholder="Ej. 185"></label></div>
+<label class="f1">Fecha de compra<input id="fdate" type="date"></label></div>
+<h4 data-i="user">Datos fiscales</h4>
+<label class="f1">RFC<input id="frfc" maxlength="13" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="12 o 13 caracteres"></label>
+<label class="f1">Nombre o razón social<input id="fname" maxlength="200" autocapitalize="characters" autocomplete="off"></label>
+<label class="f1">Código postal fiscal<input id="fzip" inputmode="numeric" maxlength="5" autocomplete="off"></label>
+<label class="f1">Régimen fiscal<select id="freg"></select></label>
+<label class="f1">Uso de la factura<select id="fuse"></select></label>
+<h4 data-i="cash">¿Cómo pagaste?</h4><div class="pills" id="fpay"></div>
+<h4 data-i="send">¿Por dónde quieres tu factura?</h4><div class="pills" id="fvia"></div>
+<label class="f1" id="fmaill">Correo<input id="fmail" type="email" autocomplete="email" maxlength="120" placeholder="nombre@correo.com"></label>
+<label class="f1" id="ftell">WhatsApp a 10 dígitos<input id="ftel" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16"></label>
+<label class="ck"><input type="checkbox" id="fkeep"><span>Recordar mis datos en este teléfono</span></label>
+<div class="ferr" id="ferr" role="alert"></div></div>
+<div id="fok" class="trk" style="display:none"><div class="scene"><div class="hub end" id="fhub"></div></div><p id="fokt" role="status"></p></div>
+<div class="actions"><button class="btn" id="fclose" type="button">Cerrar</button><button class="btn fill" id="fsend" type="button">Pedir mi factura</button></div>
+</div></div>
+<div class="sheet" id="conf" role="dialog" aria-modal="true" aria-labelledby="cft"><div class="box">
+<h3 id="cft">Revisa tu pedido</h3><div class="cd" id="cfcd"><b id="cfn" aria-hidden="true"></b><span id="cfx" role="status"></span></div><dl class="cf" id="cf"></dl><div class="total"><span>Total</span><span id="cftot"></span></div>
+<div class="actions"><button class="btn" id="cfno" type="button">Corregir</button><button class="btn fill" id="cfok" type="button"></button></div>
 </div></div>
 <div class="sheet" id="shsheet"><div class="box"><h3>Comparte el menú</h3><p class="shsub">Mándaselo a quien se le antoje una buena torta</p>
 <div class="share" id="sharepanel">
@@ -347,7 +397,7 @@ function total(){return goods()+fee();}
 
 /* ---- menú ---- */
 var secs=[];
-var ICO={tel:'M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',map:'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',msg:'M4 20l1.2-4.300A8 8 0 1 1 8.300 18.900z',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',bag:'M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2',moto:'M6 19a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18 19a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8.5 16.5H13l3-6h-6l-2-2H3M14 5h3l1.5 9',
+var ICO={file:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',receipt:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4',mute:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4M4 3l17 17',tel:'M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',map:'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',msg:'M4 20l1.2-4.300A8 8 0 1 1 8.300 18.900z',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',bag:'M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2',moto:'M6 19a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18 19a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8.5 16.5H13l3-6h-6l-2-2H3M14 5h3l1.5 9',
  torta:'M4 11c0-4 4-6 8-6s8 2 8 6zM3 14.5h18M4 18h16c0 1.500-1 2-3 2H7c-2 0-3-.5-3-2z',taco:'M3 18a9 9 0 0 1 18 0zM7 18a5 5 0 0 1 10 0',drink:'M7 8h10l-1 13H8zM12 8l1-5h4',water:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',sweet:'M6 12h12l-2 9H8zM6 12a6 6 0 0 1 12 0M12 6V3',star:'M12 3l2.700 6 6.300.7-4.700 4.300 1.300 6.300L12 17l-5.600 3.300L7.700 14 3 9.700 9.300 9z',
  plus:'M12 5v14M5 12h14',no:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM6 6l12 12',pen:'M4 20l1-4L16 5l3 3L8 19z',user:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.500 3.500-7 8-7s8 2.500 8 7',cash:'M3 6h18v12H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',cart:'M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01',
  send:'M3 11l18-8-6 18-4-7zM11 14L21 3',mail:'M3 5h18v14H3zM3 6l9 7 9-7',link:'M9 15l6-6M10 7l2-2a4 4 0 0 1 6 6l-2 2M14 17l-2 2a4 4 0 0 1-6-6l2-2',save:'M12 4v11M8 11l4 4 4-4M5 17v3h14v-3',check:'M5 12.500l4.500 4.500L19 7.500',warn:'M12 4l9 16H3zM12 10v5M12 17.5h.01',shop:'M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6',home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',card:'M3 6h18v12H3zM3 10h18',
@@ -459,9 +509,21 @@ $('ccancel').onclick=function(){hide('cust');};
 $('cok').onclick=function(){cur.note=clean($('cnote2').value);
  put(cur);cur=null;hide('cust');};
 function show(i){$(i).style.display='flex';document.body.style.overflow='hidden';}
-function hide(i){$(i).style.display='none';document.body.style.overflow='';}
-['cust','sheet','shsheet','track'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===this)hide(i);});});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')['cust','sheet','shsheet','done','track'].forEach(hide);});
+function hide(i){$(i).style.display='none';if(i==='conf')stopConf();
+ if(![].some.call(document.querySelectorAll('.sheet'),function(x){return x.style.display==='flex';}))document.body.style.overflow='';}
+['cust','sheet','shsheet','track','ticket','conf'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===this)hide(i);});});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=[].filter.call(document.querySelectorAll('.sheet'),function(x){return x.style.display==='flex';}).pop();if(o)hide(o.id);});
+
+/* ---- sonidos: uno distinto por cada paso del pedido. El navegador solo deja sonar después de que el cliente toca algo ---- */
+var AC=null,snd=store('tlt_snd')!==false;
+var TUNES={'new':[[659,0],[988,.13]],accepted:[[523,0],[659,.13],[784,.26],[1047,.39]],ready:[[988,0],[1319,.16],[988,.4],[1319,.56]],onway:[[587,0],[880,.14],[587,.36],[880,.5],[1175,.64]],delivered:[[659,0],[784,.12],[988,.24],[1319,.36],[1568,.56]],rejected:[[494,0],[370,.2]],cancelled:[[494,0],[370,.2]],tick:[[880,0]]};
+function wake(){var A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{if(!AC)AC=new A();if(AC.state!=='running')AC.resume();}catch(e){}}
+['click','touchend','keydown'].forEach(function(n){document.addEventListener(n,wake,true);});
+function chime(k){var t=TUNES[k];if(!snd||!t||!AC||AC.state!=='running')return;var z=k==='tick',n=AC.currentTime+.02;
+ t.forEach(function(x){[[1,.3],[2,.1],[3,.035]].forEach(function(h){var o=AC.createOscillator(),g=AC.createGain(),a=n+x[1],d=z?.09:.75;o.frequency.value=x[0]*h[0];
+  g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(h[1]*(z?.35:1),a+.012);g.gain.exponentialRampToValueAtTime(.0001,a+d);o.connect(g);g.connect(AC.destination);o.start(a);o.stop(a+d+.05);});});}
+function drawSnd(){var b=$('tsnd');b.textContent=snd?'Avisar con sonido: sí':'Avisar con sonido: no';pre(snd?'bell':'mute',b).setAttribute('aria-pressed',snd?'true':'false');}
+$('tsnd').onclick=function(){snd=!snd;store('tlt_snd',snd);drawSnd();chime('new');};
 
 /* ---- enviar ---- */
 var me=store('tlt_me')||{},type=me.type==='D'?'D':'R',pick=0,pay='',bill=null,geo='';
@@ -484,27 +546,34 @@ function timeError(){if(pick>=0)return '';var v=$('ctime').value,D=type==='D';
 var WAIT=3*60e3,FINAL=['delivered','rejected','cancelled','whatsapp'];
 var mine=store('tlt_mine');if(!mine||!mine.id||Date.now()-mine.at>12*3600e3)mine=null;
 function direct(){return DATA.direct===true&&shop().open&&!!LIVE.url&&!!window.fetch&&!!(window.crypto&&crypto.getRandomValues);}
+var wantInv=false;function canInv(){return DATA.invoice===true&&!!LIVE.url&&!!window.fetch&&!!(window.crypto&&crypto.getRandomValues);}
 function sendLbl(){return direct()?'Enviar pedido':'Enviar por WhatsApp';}
 function uuid(){var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
  var h=[].map.call(b,function(x){return (x<16?'0':'')+x.toString(16);}).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
 function rpc(n,body){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort();},10000);
  return fetch(LIVE.url+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:LIVE.key,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:c?c.signal:undefined})
   .then(function(r){clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json();},function(e){clearTimeout(t);throw e;});}
-function keep(){store('tlt_mine',mine);drawTrack();}
+var DONE=['accepted','ready','onway','delivered'];
+var last=store('tlt_last');if(!last||!last.id||!last.t||Date.now()-last.t.at>30*864e5)last=null;
+function keep(){store('tlt_mine',mine);
+ /* se queda para el ticket y la factura aunque se cierre el seguimiento */
+ if(mine&&mine.t&&DONE.indexOf(mine.s)>=0){last={id:mine.id,t:mine.t,pay:mine.pay,inv:mine.inv};store('tlt_last',last);}
+ else if(mine&&last&&last.id===mine.id){last=null;store('tlt_last',null);}
+ drawTrack();}
 function sendDirect(text){var id=uuid(),b={p_id:id,p_branch:LIVE.id,p_data:{text:text,phone:tel()}};
  /* el mismo id: si la primera sí llegó, la segunda no lo duplica */
  return rpc('web_order_new',b).catch(function(){return rpc('web_order_new',b);}).then(function(r){
-  if(r!=='ok')return r;mine={id:id,at:Date.now(),wa:waUrl,D:type==='D',when:pick===0?'':whenText(),pay:pay,s:'new'};keep();return 'ok';},
+  if(r!=='ok')return r;mine={id:id,at:Date.now(),wa:waUrl,D:type==='D',when:pick===0?'':whenText(),pay:pay,s:'new',t:snap(),inv:wantInv&&canInv()?'want':''};keep();chime('new');return 'ok';},
   function(){return rpc('web_order_cancel',{p_id:id,p_to:'whatsapp'}).catch(function(){}).then(function(){return 'fail';});});}
 function poll(){if(!mine||FINAL.indexOf(mine.s)>=0)return Promise.resolve();var id=mine.id;
  return rpc('web_order_status',{p_id:id}).then(function(r){if(!mine||mine.id!==id||!r)return;
   var was=mine.s;mine.s=r.status;mine.eta=r.eta;mine.acc=r.at?Date.parse(r.at):0;mine.note=r.note||'';keep();
-  if(was!==mine.s){if(navigator.vibrate)try{navigator.vibrate(200);}catch(e){}show('track');}}).catch(function(){drawTrack();});}
+  if(was!==mine.s){chime(mine.s);if(navigator.vibrate)try{navigator.vibrate(200);}catch(e){}show('track');}}).catch(function(){drawTrack();});}
 function late(){return mine&&mine.s==='new'&&Date.now()-mine.at>=WAIT;}
 function hour(ms){return new Date(ms).toLocaleTimeString('es-MX',{timeZone:'America/Mexico_City',hour:'numeric',minute:'2-digit',hour12:true}).replace(/\.$/,'');}
 function drawTrack(){var m=mine,b=$('minebtn');if(!m||m.s==='whatsapp'){b.style.display='none';hide('track');return;}
  var at=m.when?m.when:m.eta&&m.acc?'aproximadamente a las '+hour(m.acc+m.eta*60e3):'';
- var T={new:late()?['','Todavía no nos contestan','La tienda puede estar muy ocupada o sin internet. Puedes seguir esperando o mandar el mismo pedido por WhatsApp.']:['','Pedido enviado','Estamos por confirmarlo. Deja esta página abierta: aquí te avisamos.'],
+ var T={new:late()?['','Todavía no nos contestan','La tienda puede estar muy ocupada o sin internet. Puedes seguir esperando o mandar el mismo pedido por WhatsApp.']:['','Pedido enviado','Estamos por confirmarlo. Deja esta página abierta: aquí te avisamos con un sonido.'],
   accepted:['','¡Pedido aceptado!',m.D?'Ya lo estamos preparando. Te llega '+at+'.':'Ya lo estamos preparando. Pasa por él '+at+'.'],
   ready:['','¡Tu pedido está listo!','Ya puedes pasar por él.'],onway:['','¡Tu pedido va en camino!','Ten listo tu pago y el teléfono a la mano.'],
   delivered:['','Pedido entregado','¡Gracias por tu compra! Buen provecho.'],rejected:['','No pudimos tomar tu pedido',m.note||'Llámanos y con gusto te ayudamos.'],
@@ -515,6 +584,8 @@ function drawTrack(){var m=mine,b=$('minebtn');if(!m||m.s==='whatsapp'){b.style.
  ['Enviado','Aceptado',m.D?'En camino':'Listo','Entregado'].forEach(function(n,i){o.appendChild(pre(['send','torta',m.D?'moto':'bag','check'][i],el('li',(i<=k?'ok':'')+(i===k&&k<3?' now':''),n)));});}
  var note=m.s==='accepted'||m.s==='onway'||m.s==='ready'?(m.pay==='T'?(m.note?'Datos para tu transferencia:\n'+m.note:'Te mandamos los datos de la cuenta por WhatsApp.'):m.note||''):'';
  $('tn').textContent=note;$('tn').style.display=note?'':'none';
+ var dn=DONE.indexOf(m.s)>=0,fi=canInv()&&(dn||m.s==='new'&&m.inv),tf=$('tfac');$('ttk').style.display=dn&&m.t?'':'none';tf.style.display=fi?'':'none';
+ tf.textContent=m.inv==='sent'?'Corregir mi factura':m.inv==='want'?'Faltan datos de tu factura':'Deseo facturar';pre('file',tf).className='btn'+(m.inv==='want'||m.s==='delivered'&&!m.inv?' fill':'');drawSnd();$('tsnd').parentNode.style.display=FINAL.indexOf(m.s)<0?'':'none';
  $('twa').style.display=DATA.wa&&late()?'':'none';$('tcancel').style.display=m.s==='new'?'':'none';
  $('tcall').style.display=DATA.tel?'':'none';$('tcall').href='tel:+'+DATA.tel;
  var lb=T[1]+(/[!?.]$/.test(T[1])?' ':'. ')+'Ver detalles';
@@ -539,7 +610,8 @@ function leave(to){if(!mine)return;var b=this;b.disabled=true;var url=mine.wa;
 $('twa').onclick=function(){leave.call(this,'whatsapp');};$('tcancel').onclick=function(){leave.call(this,'cancelled');};
 $('tclose').onclick=function(){hide('track');if(mine&&FINAL.indexOf(mine.s)>=0){mine=null;keep();}};
 $('minebtn').onclick=function(){show('track');poll();};
-setInterval(function(){if(!document.hidden)poll();},6000);
+/* también con la página en segundo plano, para que suene; el teléfono puede dormirla si pasa mucho tiempo */
+setInterval(poll,6000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)poll();});
 
 function drawForm(){if(type==='D'&&!DATA.ship.on)type='R';if(type==='R'&&!canR()&&DATA.ship.on)type='D';var D=type==='D',s=shop(),wait=est(D);
@@ -559,6 +631,9 @@ function drawForm(){if(type==='D'&&!DATA.ship.on)type='R';if(type==='R'&&!canR()
   b.appendChild(pill('Exacto',bill===0,function(){bill=0;drawForm();}));
   [10000,20000,50000,100000].filter(function(x){return x>T;}).slice(0,3).forEach(function(x){b.appendChild(pill(fmt(x),bill===x,function(){bill=x;drawForm();}));});
   b.appendChild(pill('Otra cantidad',bill===-1,function(){bill=-1;drawForm();$('cbillx').focus();}));$('cbillx').style.display=bill===-1?'block':'none';}
+
+ $('winv').style.display=canInv()&&direct()?'':'none';var iv=$('cinv');iv.textContent='';[['No',false],['Sí, quiero factura',true]].forEach(function(o){iv.appendChild(pill(o[0],wantInv===o[1],function(){wantInv=o[1];drawForm();}));});
+ $('cinvlbl').textContent=wantInv?'Al enviar tu pedido te pedimos tus datos fiscales.':'';
  drawSums();}
 function drawSums(){var s=$('sums');s.textContent='';
  if(type==='D'){[['Productos',goods()],['Envío',fee()]].forEach(function(r){var d=el('div');d.appendChild(el('span','',r[0]));d.appendChild(el('span','',fmt(r[1])));s.appendChild(d);});}
@@ -608,14 +683,98 @@ $('send').onclick=function(){var b=this,e=check();$('err').textContent='';if(e)r
   if(est(type==='D')>wb)return fail(['Ahora hay mucha gente: el tiempo estimado es de '+dur(est(type==='D'))+'. Si estás de acuerdo, toca Enviar otra vez.']);
   if(total()!==before)return fail(['Los precios se acaban de actualizar: ahora son '+fmt(total())+'. Si estás de acuerdo, toca Enviar otra vez.']);
   store('tlt_me',{type:type,name:$('cname').value,phone:$('cphone').value,street:$('cstreet').value,col:$('ccol').value,refs:$('crefs').value});
-  waUrl='https://wa.me/'+DATA.wa+'?text='+encodeURIComponent(message());
-  function byWa(){hide('sheet');show('done');location.href=waUrl;}
-  if(!direct())return byWa();
-  b.disabled=true;b.textContent='Enviando…';
-  return sendDirect(message()).then(function(r){b.disabled=false;b.textContent=sendLbl();
-   if(r==='ok'){hide('sheet');cart=[];$('cnote').value='';pick=0;pay='';bill=null;sync();drawTrack();show('track');window.scrollTo(0,0);return;}
-   if(r==='busy')return fail(['Hay demasiados pedidos en este momento. Espera unos minutos o llámanos.']);
-   byWa();});});};
+  openConf(before);});};
+/* cinco segundos para arrepentirse, con todo el pedido a la vista. Por WhatsApp no hay cuenta: ahí el cliente todavía toca Enviar */
+var cfT=0,cfLeft=0,cfTotal=0;
+function stopConf(){clearInterval(cfT);cfT=0;}
+function addr(){return type==='D'?clean($('cstreet').value)+', '+clean($('ccol').value):'';}
+function payText(){var D=type==='D',t=PAY[pay]+(D&&pay==='C'?' sin contacto':'');if(D&&pay==='E'){var b=bill===-1?Math.round($('cbillx').value*100):bill;t+=b>total()?' · pagas con '+fmt(b)+' · cambio '+fmt(b-total()):' · pago exacto';}return t;}
+function snap(){return {at:Date.now(),lines:cart.map(function(c){return {q:c.qty,n:MENU[c.id].n,d:detail(c),c:unit(c)*c.qty};}),fee:fee(),total:total(),D:type==='D',name:clean($('cname').value),addr:addr(),when:whenText(),pay:payText()};}
+function openConf(before){var d=$('cf'),x=snap();d.textContent='';cfTotal=before;
+ function put(k,v,sm){var r=el('div'),y=el('dd','',v);if(sm)y.appendChild(el('small','',sm));r.appendChild(el('dt','',k));r.appendChild(y);d.appendChild(r);}
+ x.lines.forEach(function(l,i){put(i?'':'Pedido',l.q+' × '+l.n+' · '+fmt(l.c),l.d);});
+ if(x.D){put('Envío',x.fee?fmt(x.fee):'Gratis');put('Te llega a',x.addr,clean($('crefs').value)+(geo?(clean($('crefs').value)?' · ':'')+'con tu ubicación':''));}
+ else put('Recoges en',DATA.addr);
+ put('Cuándo',x.when);put('Pago',x.pay);put('Nombre',x.name,x.D||direct()?'Tel. '+tel():'');
+ var n=clean($('cnote').value);if(n)put('Notas',n);if(wantInv&&canInv()&&direct())put('Factura','Sí, después te pedimos tus datos');
+ $('cftot').textContent=fmt(x.total);var auto=direct();$('cfcd').style.display=auto?'':'none';$('cfok').textContent=auto?'Enviar ahora':'Abrir WhatsApp';
+ stopConf();cfLeft=5;show('conf');$('conf').firstElementChild.scrollTop=0;$('cfno').focus({preventScroll:true});
+ if(auto){$('cfx').textContent='Se envía solo en 5 segundos. Si algo está mal, toca Corregir.';tickConf();cfT=setInterval(function(){if(document.hidden)return;cfLeft--;if(cfLeft<=0)return doSend();tickConf();},1000);}}
+function tickConf(){var n=$('cfn');n.textContent=cfLeft;n.className='';void n.offsetWidth;n.className='t';chime('tick');}
+$('cfno').onclick=function(){hide('conf');};$('cfok').onclick=function(){doSend();};
+function doSend(){if($('conf').style.display!=='flex')return;hide('conf');var b=$('send'),e=check();if(e)return fail(e);
+ if(total()!==cfTotal)return fail(['Los precios se acaban de actualizar: ahora son '+fmt(total())+'. Si estás de acuerdo, toca Enviar otra vez.']);
+ waUrl='https://wa.me/'+DATA.wa+'?text='+encodeURIComponent(message());
+ function byWa(){hide('sheet');show('done');location.href=waUrl;}
+ if(!direct())return byWa();
+ b.disabled=true;b.textContent='Enviando…';
+ return sendDirect(message()).then(function(r){b.disabled=false;b.textContent=sendLbl();
+  if(r==='ok'){var iv=mine&&mine.inv;hide('sheet');cart=[];$('cnote').value='';pick=0;pay='';bill=null;wantInv=false;sync();drawTrack();show('track');window.scrollTo(0,0);if(iv)openFact(true);return;}
+  if(r==='busy')return fail(['Hay demasiados pedidos en este momento. Espera unos minutos o llámanos.']);
+  byWa();});}
+
+/* ---- ticket digital ---- */
+function longDate(ms){return new Date(ms).toLocaleString('es-MX',{timeZone:'America/Mexico_City',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});}
+function drawTicket(t){var k=$('tk'),rs=el('div','rows');k.textContent='';k.appendChild(el('div','awn'));k.appendChild(el('h4','',DATA.name));
+ if(DATA.branch)k.appendChild(el('p','','Sucursal '+DATA.branch));k.appendChild(el('p','',DATA.addr+', '+DATA.city));if(DATA.tel)k.appendChild(el('p','','Tel. '+phone(DATA.tel)));
+ k.appendChild(el('div','band',t.D?'PEDIDO A DOMICILIO':'PEDIDO PARA RECOGER'));k.appendChild(el('p','',longDate(t.at)));k.appendChild(el('p','','Cliente: '+t.name));if(t.addr)k.appendChild(el('p','',t.addr));
+ t.lines.forEach(function(l){rs.appendChild(row(l.q+' × '+l.n,fmt(l.c)));if(l.d)rs.appendChild(el('small','',l.d));});if(t.D)rs.appendChild(row('Envío',t.fee?fmt(t.fee):'Gratis'));k.appendChild(rs);
+ var b=el('div','big2');b.appendChild(el('span','','Total'));b.appendChild(el('span','',fmt(t.total)));k.appendChild(b);
+ k.appendChild(el('p','','Pago: '+t.pay));k.appendChild(el('p','','¡Gracias por su compra!'));k.appendChild(el('small','','Este ticket no es una factura.'));}
+function ticketText(t){return DATA.name+'\n'+longDate(t.at)+'\n\n'+t.lines.map(function(l){return l.q+' × '+l.n+' - '+fmt(l.c)+(l.d?'\n   '+l.d:'');}).join('\n')+(t.D?'\nEnvío: '+fmt(t.fee):'')+'\n\nTotal: '+fmt(t.total)+'\nPago: '+t.pay;}
+$('ttk').onclick=function(){if(!mine||!mine.t)return;drawTicket(mine.t);show('ticket');};
+$('kclose').onclick=function(){hide('ticket');};
+$('kprint').onclick=function(){document.body.classList.add('ptk');window.print();setTimeout(function(){document.body.classList.remove('ptk');},500);};
+$('kshare').onclick=function(){var x=mine&&mine.t;if(x)navigator.share({title:'Ticket de '+DATA.name,text:ticketText(x)}).catch(function(){});};if(!navigator.share)$('kshare').style.display='none';
+
+/* ---- facturar: del pedido que se acaba de hacer o de un ticket de la tienda. Las opciones son las mismas de InvoicesScreen.kt ---- */
+var REG=[['601 General de Ley Personas Morales',1],['603 Personas Morales sin fines de lucro',1],['622 Actividades Agrícolas, Ganaderas, Silvícolas y Pesqueras',1],['605 Sueldos y Salarios',0],['606 Arrendamiento',0],['608 Demás ingresos',0],['612 Personas Físicas con Actividades Empresariales',0],['616 Sin obligaciones fiscales',0],['621 Incorporación Fiscal',0],['625 Plataformas Tecnológicas',0],['626 Régimen Simplificado de Confianza',2]];
+var USE=['G03 Gastos en general','G01 Adquisición de mercancías','S01 Sin efectos fiscales'],ONLYS=/^(605|608|616) /,RFC=/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/;
+var F={},fid='';
+function openFact(web){var me=store('tlt_fact')||{},m=mine&&mine.t&&(mine.s==='new'||DONE.indexOf(mine.s)>=0)?mine:last;fid=uuid();
+ F={src:m,web:!!m&&(web===true||m.inv!=='sent'),pay:'',via:me.via||'EMAIL'};
+ if(F.src&&F.web)F.pay={E:'CASH',T:'TRANSFER'}[F.src.pay]||'';
+ $('frfc').value=me.rfc||'';$('fname').value=me.name||'';$('fzip').value=me.zip||'';$('fmail').value=me.email||'';$('ftel').value=me.phone||$('cphone').value;$('fkeep').checked=!!me.rfc;
+ F.reg=me.regime||'';F.use=me.use||USE[0];$('fdate').max=ymd();if(!$('fdate').value)$('fdate').value=ymd();
+ $('ferr').textContent='';$('fform').style.display='';$('fok').style.display='none';$('fsend').style.display='';$('fsend').disabled=false;$('fsend').textContent='Pedir mi factura';drawFact();show('fact');$('fact').firstElementChild.scrollTop=0;}
+function ymd(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
+function opts(id,l,v,ask){var x=$(id);x.textContent='';if(ask){var a=el('option','',ask);a.value='';x.appendChild(a);}l.forEach(function(o){var y=el('option','',o);y.value=o;x.appendChild(y);});x.value=l.indexOf(v)>=0?v:ask?'':l[0];return x.value;}
+function rfc(){return $('frfc').value.toUpperCase().replace(/[^A-ZÑ&0-9]/g,'');}
+function drawFact(){var w=$('fwhich'),s=F.src;w.textContent='';w.style.display=s?'':'none';
+ if(s){w.appendChild(pill('Mi pedido en línea · '+fmt(s.t.total),F.web,function(){F.web=true;drawFact();}));w.appendChild(pill('Otro ticket',!F.web,function(){F.web=false;drawFact();}));}
+ $('ftick').style.display=F.web?'none':'';
+ var n=rfc().length,k=n===12?1:n===13?0:-1;F.reg=opts('freg',REG.filter(function(r){return k<0||r[1]===2||r[1]===k;}).map(function(r){return r[0];}),F.reg,'Elige tu régimen');
+ opts('fuse',ONLYS.test(F.reg)?USE.slice(2):USE,F.use); /* con esos regímenes el SAT solo acepta S01; lo elegido vuelve al cambiar de régimen */
+ function ps(id,l,k){var p=$(id);p.textContent='';l.forEach(function(o){p.appendChild(ip(o[2],pill(o[1],F[k]===o[0],function(){F[k]=o[0];drawFact();})));});}
+ ps('fpay',[['CASH','Efectivo','cash'],['DEBIT','Tarjeta de débito','card'],['CREDIT','Tarjeta de crédito','card'],['TRANSFER','Transferencia','send']],'pay');
+ ps('fvia',[['EMAIL','Correo','mail'],['WHATSAPP','WhatsApp','msg']],'via');
+ $('fmaill').style.display=F.via==='EMAIL'?'':'none';$('ftell').style.display=F.via==='EMAIL'?'none':'';}
+$('frfc').oninput=function(){var p=this.selectionStart;this.value=rfc();try{this.setSelectionRange(p,p);}catch(e){}drawFact();};
+$('freg').onchange=function(){F.reg=this.value;drawFact();};$('fuse').onchange=function(){F.use=this.value;};
+$('fzip').oninput=function(){this.value=this.value.replace(/\D/g,'');};$('ffolio').oninput=$('fzip').oninput;
+function tel10(v){var d=v.replace(/\D/g,'');return d.length>10&&d.slice(0,2)==='52'?d.slice(-10):d;}
+function checkFact(){var c=Math.round(parseFloat($('ftotal').value.replace(/[$,\s]/g,''))*100);
+ if(!F.web){if(!/^\d{1,6}$/.test($('ffolio').value))return ['Escribe el folio de tu ticket.','ffolio'];if(!(c>0))return ['Escribe el total de tu ticket.','ftotal'];if(!$('fdate').value||$('fdate').value>ymd())return ['Revisa la fecha de tu compra.','fdate'];}
+ if(!RFC.test(rfc()))return ['Revisa el RFC: son 12 caracteres para empresas y 13 para personas.','frfc'];
+ if(clean($('fname').value).length<2)return ['Escribe el nombre o razón social.','fname'];
+ if($('fzip').value.length!==5)return ['El código postal lleva 5 números.','fzip'];
+ if(!F.reg)return ['Elige tu régimen fiscal.','freg'];if(!F.pay)return ['Elige cómo pagaste.','fpay'];
+ if(F.via==='EMAIL'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('fmail').value.trim()))return ['Revisa tu correo.','fmail'];
+ if(F.via!=='EMAIL'&&tel10($('ftel').value).length!==10)return ['Escribe tu WhatsApp a 10 dígitos.','ftel'];
+ F.cents=F.web?F.src.t.total:c;return null;}
+$('fsend').onclick=function(){var b=this,e=checkFact(),er=$('ferr');er.textContent='';if(e){er.textContent=e[0];var x=$(e[1]);x.scrollIntoView({block:'center',behavior:'smooth'});if(x.focus)x.focus({preventScroll:true});return;}
+ var mail=F.via==='EMAIL',to=mail?$('fmail').value.trim():tel10($('ftel').value),f={rfc:rfc(),name:clean($('fname').value).toUpperCase(),zip:$('fzip').value,regime:F.reg,use:$('fuse').value,via:F.via,email:mail?to:'',phone:mail?'':to};
+ store('tlt_fact',$('fkeep').checked?f:null);
+ var d=Object.assign({},f,{pay:F.pay,total:String(F.cents),order:F.web?F.src.id:'',folio:F.web?'':$('ffolio').value,date:F.web?new Date(F.src.t.at-6*3600e3).toISOString().slice(0,10):$('fdate').value});
+ b.disabled=true;b.textContent='Enviando…';function back(t){b.disabled=false;b.textContent='Pedir mi factura';er.textContent=t;}
+ rpc('web_invoice_new',{p_id:fid,p_branch:LIVE.id,p_data:d}).then(function(r){
+  if(r==='busy')return back('Hay muchas solicitudes en este momento. Intenta en unos minutos.');if(r==='off')return back('Por ahora no recibimos solicitudes aquí. Llámanos y con gusto te ayudamos.');if(r!=='ok')return back('Revisa tus datos: alguno no es válido.');
+  if(F.web){if(last&&last.id===F.src.id){last.inv='sent';store('tlt_last',last);}if(mine&&mine.id===F.src.id){mine.inv='sent';keep();}}
+  $('fform').style.display='none';$('fok').style.display='';$('fsend').style.display='none';var h=$('fhub');h.textContent='';h.appendChild(svg('check'));
+  $('fokt').textContent='Recibimos tu solicitud. Te mandamos tu factura '+(mail?'al correo ':'por WhatsApp al ')+to+' en cuanto esté lista.';chime('delivered');},
+  function(){back('No hay conexión. Intenta otra vez.');});};
+$('fclose').onclick=function(){hide('fact');};$('tfac').onclick=function(){openFact(true);};$('fbtn').onclick=function(){openFact();};
+var hashed=false;function drawFbtn(){var on=canInv();$('fbtn').style.display=on?'':'none';if(on&&!hashed&&location.hash==='#factura'){hashed=true;openFact();}}
 $('dagain').onclick=function(){location.href=waUrl;};
 $('dnew').onclick=function(){cart=[];$('cnote').value='';pick=0;pay='';bill=null;sync();hide('done');window.scrollTo(0,0);};
 $('barbtn').onclick=function(){drawForm();show('sheet');};$('close').onclick=function(){hide('sheet');};
@@ -631,7 +790,7 @@ function refresh(ms){if(!LIVE.url||!window.fetch)return Promise.resolve();
  var ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ctl)ctl.abort();},ms||8000);
  return Promise.race([fetch(LIVE.url+'/rest/v1/web_menu?select=data&branch=eq.'+encodeURIComponent(LIVE.id),{headers:{apikey:LIVE.key},cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){return r.ok?r.json():[];}).then(function(r){
   var d=r[0]&&r[0].data;if(!d||d.v!==1||!d.cats||!d.cats.length||d.at<=DATA.at)return;
-  DATA=d;index();drawInfo();stat();render();if(cur)drawCust();}),new Promise(function(ok){setTimeout(ok,(ms||8000)+200);})]).catch(function(){}).then(function(){clearTimeout(t);});}
+  DATA=d;index();drawInfo();stat();render();drawFbtn();drawTrack();if(cur)drawCust();}),new Promise(function(ok){setTimeout(ok,(ms||8000)+200);})]).catch(function(){}).then(function(){clearTimeout(t);});}
 document.addEventListener('visibilitychange',function(){if(!document.hidden){stat();refresh();}});
 setInterval(function(){if(!document.hidden){stat();refresh();}},45000);
 
@@ -649,6 +808,6 @@ $('sh-dl').onclick=function(){hide('shsheet');window.print();};
 $('shclose').onclick=function(){hide('shsheet');};
 
 document.querySelectorAll('[data-i]').forEach(function(e){pre(e.getAttribute('data-i'),e);});
-index();drawInfo();stat();render();drawTrack();poll();refresh();
+index();drawInfo();stat();render();drawTrack();drawFbtn();poll();refresh();
 })();
 </script></body></html>
