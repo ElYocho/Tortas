@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c8ChJ4rnD6Yo6h48nzK9m30tAc1KrQAgpYnUFmsBPx4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://gortkyjmvamltknffiwn.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sIa4K79xG43vjnjHmmTLyzzBKnpQKEfgdMJZzx6xiBE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://gortkyjmvamltknffiwn.supabase.co; base-uri 'none'; form-action 'none'">
 <title>TORTAS LAS TRADICIONALES · Menú</title>
 <meta name="description" content="Menú y precios de TORTAS LAS TRADICIONALES, sucursal EJE">
 <meta property="og:title" content="TORTAS LAS TRADICIONALES · Menú">
@@ -245,10 +245,20 @@ footer{background:var(--head);color:#cfccbf;font-size:.88rem;text-align:center;p
 <div class="sheet" id="track" role="dialog" aria-modal="true" aria-labelledby="tt"><div class="box trk">
 <h3 id="tt"></h3><p id="tx" role="status"></p><div class="scene" id="scene" aria-hidden="true"></div><div id="eta"><div class="eta"><span id="etal"></span><b id="etab"></b></div><div class="bar" id="etap"><i></i></div></div><ol id="ts"></ol><p class="pre" id="tn"></p>
 <p class="pre" id="tadd" role="status"></p><div class="actions"><button class="btn fill" id="tmore" type="button">Agregar algo más</button></div>
+<div class="actions"><button class="btn" data-i="cash" id="tpay" type="button">Cambiar forma de pago</button></div>
 <div class="actions"><button class="btn" data-i="receipt" id="ttk" type="button">Ver ticket</button><button class="btn" data-i="file" id="tfac" type="button"></button></div>
 <div class="actions"><button class="btn" id="tsnd" type="button"></button></div>
 <div class="actions"><button class="btn fill" id="twa" type="button">Mandarlo por WhatsApp</button></div>
 <div class="actions"><button class="btn" id="tcancel" type="button">Cancelar pedido</button><a class="btn" id="tcall">Llamar</a><button class="btn" id="tclose" type="button">Cerrar</button></div>
+</div></div>
+
+<div class="sheet" id="psheet" role="dialog" aria-modal="true" aria-labelledby="pyt"><div class="box">
+<h3 id="pyt">¿Cómo vas a pagar?</h3><p class="shsub" id="pynow"></p>
+<div class="pills" id="pypay"></div><div class="d" id="pylbl"></div>
+<div id="pycash"><div class="d">¿Con cuánto pagas? Así llevamos tu cambio.</div><div class="pills" id="pybill"></div>
+<input id="pybillx" type="number" inputmode="decimal" min="0" placeholder="¿Con cuánto pagas?" style="display:none" aria-label="Con cuánto pagas"><div class="d" id="pychg" role="status"></div></div>
+<div class="ferr" id="pyerr" role="alert"></div>
+<div class="actions"><button class="btn" id="pyclose" type="button">Regresar</button><button class="btn fill" id="pysend" type="button">Guardar cambio</button></div>
 </div></div>
 
 <div class="sheet" id="done" role="dialog" aria-modal="true" aria-label="Falta enviar"><div class="box">
@@ -329,6 +339,7 @@ function clean(s){return String(s||'').replace(/\*/g,'').replace(/\s+/g,' ').tri
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 var MENU={},ADDP={};
 function index(){MENU={};ADDP={};DATA.cats.forEach(function(c){c.items.forEach(function(p){p.drink=c.drinks;p.m=p.m||[];
+  p.c=p.c.filter(function(g){if(!g.u||Date.now()<g.u)return true;p.fl=true;return false;}); /* el sabor del agua vale solo ese día */
   if(p.s&&p.s.length)p.c=[{n:'¿Cuál?',o:p.s.map(function(x){return x.n;})}]; /* las variedades del inventario, con cuántas quedan (hasta 20) */
   p.b=p.b.filter(function(n){return p.m.indexOf(n)<0;}); /* b: lo que se puede quitar; m: lo principal, que no se quita */
   MENU[p.id]=p;});});DATA.add.forEach(function(a){ADDP[a.n]=a.p;});}
@@ -477,6 +488,7 @@ function card(p,c){var ok=can(p),it=el('div','item'+(ok||(p.drink&&!gone(p))?'':
  var rw=row(p.n,fmt(p.p));rw.insertBefore(pic(dish(p,c)),rw.firstChild);it.appendChild(rw);it.appendChild(w);w.appendChild(t);w.appendChild(s);
  var d=[],all=p.m.concat(p.b).map(low).join(', ');if(all)d.push(all.charAt(0).toUpperCase()+all.slice(1));if(p.s){var hay=p.s.filter(function(x){return x.q>0;});if(hay.length)d.push('Hay: '+hay.map(function(x){return x.n+(x.q<=5?x.q===1?' (queda 1)':' (quedan '+x.q+')':'');}).join(', '));}
  else p.c.forEach(function(g){d.push(g.n+': '+g.o.filter(function(o){return !outI(o);}).join(' o '));});
+ if(p.fl)d.push('Sabor de hoy por confirmar');
  d.forEach(function(x){t.appendChild(el('div','d',x));});
  if(p.w)t.appendChild(pre('clock',el('div','d warn ask','Disponible: '+WD.filter(function(_,i){return p.w&(1<<i);}).join(', '))));
  var miss=p.b.filter(outI);if(ok&&miss.length)t.appendChild(pre('no',el('div','d warn','Hoy sin '+miss.map(low).join(', '))));
@@ -542,7 +554,7 @@ $('cok').onclick=function(){cur.note=clean($('cnote2').value);
 function show(i){$(i).style.display='flex';document.body.style.overflow='hidden';}
 function hide(i){$(i).style.display='none';if(i==='conf')stopConf();
  if(![].some.call(document.querySelectorAll('.sheet'),function(x){return x.style.display==='flex';}))document.body.style.overflow='';}
-['cust','sheet','shsheet','track','ticket','conf','acct','priv'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===this)hide(i);});});
+['cust','sheet','shsheet','track','ticket','conf','acct','priv','psheet'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===this)hide(i);});});
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=[].filter.call(document.querySelectorAll('.sheet'),function(x){return x.style.display==='flex';}).pop();if(o)hide(o.id);});
 
 /* ---- sonidos: uno distinto por cada paso del pedido. El navegador solo deja sonar después de que el cliente toca algo ---- */
@@ -591,6 +603,34 @@ function sendAdd(){var b=$('send'),was=goods();b.disabled=true;b.textContent='Re
    mine.add={id:id,lines:x.lines,total:was,c:x.c,s:'new',note:''};adding=false;cart=[];b.disabled=false;keep();sync();hide('sheet');show('track');chime('new');},
    function(){end('No hay conexión. Intenta otra vez o llámanos.');});});}
 
+/* ---- cambiar la forma de pago, mientras no salga ---- */
+var py={how:'',bill:null};
+function canPay(){return !!mine&&DATA.pays===true&&!!mine.t&&(mine.s==='accepted'||mine.s==='ready');}
+/* "Efectivo · pagas con $200 · cambio $58" → [forma, billete, cambio] */
+function payParts(t){var m=/^(.*?) · pagas con (\$[\d,.]+) · cambio (\$[\d,.]+)$/.exec(t||'');return m?[m[1],m[2],m[3]]:[t||''];}
+function pyBill(){return py.bill===-1?Math.round($('pybillx').value*100):py.bill;}
+function drawPay(){var m=mine,T=m.t.total,D=m.D,p=$('pypay'),cash=D&&py.how==='E',b=$('pybill');$('pynow').textContent='Total: '+fmt(T)+'. Ahora: '+m.t.pay+'.';p.textContent='';
+ [['E','Efectivo','cash'],['T','Transferencia','send'],['C',D?'Tarjeta sin contacto':'Tarjeta','card']].forEach(function(o){p.appendChild(ip(o[2],pill(o[1],py.how===o[0],function(){py.how=o[0];drawPay();})));});
+ $('pylbl').textContent=py.how==='T'?(DATA.tr?'En un momento te mostramos aquí los datos de la cuenta.':'Te mandamos los datos de la cuenta por WhatsApp.'):py.how==='C'?(D?'Acercas tu tarjeta, celular o reloj a la terminal al recibir.':'Pagas en la terminal al recoger.'):'';
+ $('pycash').style.display=cash?'':'none';b.textContent='';
+ if(cash){b.appendChild(pill('Exacto',py.bill===0,function(){py.bill=0;drawPay();}));
+  [10000,20000,50000,100000].filter(function(x){return x>T;}).slice(0,3).forEach(function(x){b.appendChild(pill(fmt(x),py.bill===x,function(){py.bill=x;drawPay();}));});
+  b.appendChild(pill('Otra cantidad',py.bill===-1,function(){py.bill=-1;drawPay();$('pybillx').focus();}));$('pybillx').style.display=py.bill===-1?'block':'none';drawChg();}}
+function drawChg(){var v=pyBill();$('pychg').textContent=v>mine.t.total?'Tu cambio: '+fmt(v-mine.t.total):'';}
+$('pybillx').oninput=drawChg;
+$('tpay').onclick=function(){if(!canPay())return;var b=payParts(mine.t.pay);py={how:mine.pay,bill:b[1]?Math.round(parseFloat(b[1].replace(/[$,]/g,''))*100):/pago exacto/.test(mine.t.pay)?0:null};
+ if(py.bill&&[10000,20000,50000,100000].filter(function(x){return x>mine.t.total;}).slice(0,3).indexOf(py.bill)<0){$('pybillx').value=py.bill/100;py.bill=-1;}$('pyerr').textContent='';drawPay();show('psheet');};
+$('pyclose').onclick=function(){hide('psheet');};
+$('pysend').onclick=function(){var e=$('pyerr'),b=this,m=mine,D=m&&m.D,T=m?m.t.total:0,v=pyBill();e.textContent='';
+ if(!canPay()){e.textContent='Tu pedido ya va en camino: dile a quien te lo lleva cómo vas a pagar.';return;}
+ if(D&&py.how==='E'){if(py.bill===null){e.textContent='Dinos con cuánto vas a pagar, para llevarte cambio.';return;}if(py.bill&&!(v>=T)){e.textContent='Escribe una cantidad igual o mayor al total ('+fmt(T)+').';return;}}
+ var how=PAY[py.how]+(D&&py.how==='C'?' sin contacto':''),cash=D&&py.how==='E',end=!cash?'':v>T?' · paga con '+fmt(v)+' · cambio '+fmt(v-T):' · pago exacto',d={p_id:m.id,p_pay:how+end};
+ b.disabled=true;b.textContent='Guardando…';
+ rpc('web_order_pay',d).catch(function(){return rpc('web_order_pay',d);}).then(function(r){
+  if(r!=='ok'){e.textContent=r==='late'||r==='gone'?'Tu pedido ya va en camino: dile a quien te lo lleva cómo vas a pagar.':'No se pudo cambiar. Llámanos y con gusto te ayudamos.';return;}
+  if(!mine||mine.id!==m.id)return;mine.pay=py.how;mine.t.pay=how+end.replace('paga con','pagas con');if(py.how!=='T')mine.note='';keep();later(mine.id,mine.t);hide('psheet');toast('Listo, ya le avisamos a la tienda');},
+  function(){e.textContent='No hay conexión. Intenta otra vez o llámanos.';}).then(function(){b.disabled=false;b.textContent='Guardar cambio';});};
+
 /* ---- enviar ---- */
 var me=store('tlt_me')||{},type=me.type==='D'?'D':'R',pick=0,pay='',bill=null,geo='';
 [['cname','name'],['cphone','phone'],['cstreet','street'],['ccol','col'],['crefs','refs']].forEach(function(f){$(f[0]).value=me[f[1]]||'';});
@@ -633,7 +673,7 @@ function sendDirect(text){var id=uuid(),b={p_id:id,p_branch:LIVE.id,p_data:{text
   function(){return rpc('web_order_cancel',{p_id:id,p_to:'whatsapp'}).catch(function(){}).then(function(){return 'fail';});});}
 function poll(){if(!mine||FINAL.indexOf(mine.s)>=0)return Promise.resolve();var id=mine.id;
  return rpc('web_order_status',{p_id:id}).then(function(r){if(!mine||mine.id!==id||!r)return;
-  var was=mine.s;mine.s=r.status;mine.eta=r.eta;mine.acc=r.at?Date.parse(r.at):0;mine.note=r.note||'';keep();addState(r);
+  var was=mine.s;mine.s=r.status;mine.eta=r.eta;mine.acc=r.at?Date.parse(r.at):0;mine.note=r.note||'';if(r.paid&&mine.t&&!mine.t.paid){mine.t.paid=r.paid;later(mine.id,mine.t);}keep();addState(r);
   if(was!==mine.s){chime(mine.s);if(navigator.vibrate)try{navigator.vibrate(200);}catch(e){}show('track');}}).catch(function(){drawTrack();});}
 function late(){return mine&&mine.s==='new'&&Date.now()-mine.at>=WAIT;}
 function hour(ms){return new Date(ms).toLocaleTimeString('es-MX',{timeZone:'America/Mexico_City',hour:'numeric',minute:'2-digit',hour12:true}).replace(/\.$/,'');}
@@ -641,14 +681,14 @@ function drawTrack(){var m=mine,b=$('minebtn');if(!m||m.s==='whatsapp'){b.style.
  var at=m.when?m.when:m.eta&&m.acc?'aproximadamente a las '+hour(m.acc+m.eta*60e3):'';
  var T={new:late()?['','Todavía no nos contestan','La tienda puede estar muy ocupada o sin internet. Puedes seguir esperando o mandar el mismo pedido por WhatsApp.']:['','Pedido enviado','Estamos por confirmarlo. Deja esta página abierta: aquí te avisamos con un sonido.'],
   accepted:['','¡Pedido aceptado!',m.D?'Ya lo estamos preparando. Te llega '+at+'.':'Ya lo estamos preparando. Pasa por él '+at+'.'],
-  ready:['','¡Tu pedido está listo!','Ya puedes pasar por él.'],onway:['','¡Tu pedido va en camino!',(m.eta&&m.acc&&m.acc+m.eta*60e3>Date.now()?'Llega como a las '+hour(m.acc+m.eta*60e3)+'. ':'')+'Ten listo tu pago y el teléfono a la mano.'],
+  ready:['','¡Tu pedido está listo!','Ya puedes pasar por él.'],onway:['','¡Tu pedido va en camino!',(m.eta&&m.acc&&m.acc+m.eta*60e3>Date.now()?'Llega como a las '+hour(m.acc+m.eta*60e3)+'. ':'')+'Ten listo tu pago y el teléfono a la mano. Si vas a pagar de otra forma, dile a quien te lo lleva.'],
   delivered:['','Pedido entregado','¡Gracias por tu compra! Buen provecho.'],rejected:['','No pudimos tomar tu pedido',m.note||'Llámanos y con gusto te ayudamos.'],
   cancelled:['','Pedido cancelado','Este pedido ya no se va a preparar.']}[m.s]||['','Tu pedido',''];
  $('tt').textContent=T[1];$('tx').textContent=T[2]+(m.inv==='want'&&canInv()&&DONE.indexOf(m.s)>=0?m.s==='delivered'?' Ya puedes pedir tu factura.':' Al entregarte y cobrar podrás pedir tu factura aquí mismo.':'');
- drawAdd(m);drawEta(m);var o=$('ts'),st=['new','accepted',m.D?'onway':'ready','delivered'],k=st.indexOf(m.s),sig=m.id+m.s;
+ $('tpay').parentNode.style.display=canPay()?'':'none';if(!canPay()&&$('psheet').style.display==='flex')hide('psheet');drawAdd(m);drawEta(m);var o=$('ts'),st=['new','accepted',m.D?'onway':'ready','delivered'],k=st.indexOf(m.s),sig=m.id+m.s;
  if(o.getAttribute('data-s')!==sig){o.setAttribute('data-s',sig);drawScene(m);o.textContent='';o.style.display=k<0?'none':'';
  ['Enviado','Aceptado',m.D?'En camino':'Listo','Entregado'].forEach(function(n,i){o.appendChild(pre(['send','torta',m.D?'moto':'bag','check'][i],el('li',(i<=k?'ok':'')+(i===k&&k<3?' now':''),n)));});}
- var note=m.s==='accepted'||m.s==='onway'||m.s==='ready'?(m.pay==='T'?(m.note?'Datos para tu transferencia:\n'+m.note:'Te mandamos los datos de la cuenta por WhatsApp.'):m.note||''):'';
+ var note=m.s==='accepted'||m.s==='onway'||m.s==='ready'?(m.pay==='T'?(m.note?'Datos para tu transferencia:\n'+m.note:DATA.tr?'En un momento te mostramos aquí los datos de la cuenta.':'Te mandamos los datos de la cuenta por WhatsApp.'):m.note||''):'';
  $('tn').textContent=note;$('tn').style.display=note?'':'none';
  var dn=DONE.indexOf(m.s)>=0,fi=canInv()&&m.s==='delivered',tf=$('tfac');$('ttk').style.display=dn&&m.t?'':'none';tf.style.display=fi?'':'none';
  tf.textContent=m.inv==='sent'?'Corregir mi factura':m.inv==='want'?'Pedir mi factura':'Deseo facturar';pre('file',tf).className='btn'+(m.inv!=='sent'?' fill':'');drawSnd();$('tsnd').parentNode.style.display=FINAL.indexOf(m.s)<0?'':'none';
@@ -783,13 +823,19 @@ function doSend(){if($('conf').style.display!=='flex')return;hide('conf');var b=
 
 /* ---- ticket digital ---- */
 function longDate(ms){return new Date(ms).toLocaleString('es-MX',{timeZone:'America/Mexico_City',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});}
+var HOWP={CASH:'Efectivo',CARD:'Tarjeta',TRANSFER:'Transferencia'};
+function payRows(t){var p=t.paid,a,o=[];
+ if(!p||!p.m){a=payParts(t.pay);o.push(['Forma de pago',a[0]]);if(a[1]){o.push(['Vas a pagar con',a[1]]);o.push(['Tu cambio',a[2]]);}return o;}
+ if(p.total!==t.total)o.push(['Total cobrado',fmt(p.total)]);
+ if(p.m==='SPLIT')Object.keys(p.parts||{}).forEach(function(k){o.push(['Pagado con '+low(HOWP[k]||k),fmt(p.parts[k])]);});else o.push(['Pagado con',low(HOWP[p.m]||p.m)]);
+ if(p.got){o.push(['Entregaste',fmt(p.got)]);o.push(['Tu cambio',p.change?fmt(p.change):'Sin cambio']);}return o;}
 var tkNow=null;function drawTicket(t){tkNow=t;var k=$('tk'),rs=el('div','rows');k.textContent='';k.appendChild(el('div','awn'));k.appendChild(el('h4','',DATA.name));
  if(DATA.branch)k.appendChild(el('p','','Sucursal '+DATA.branch));k.appendChild(el('p','',DATA.addr+', '+DATA.city));if(DATA.tel)k.appendChild(el('p','','Tel. '+phone(DATA.tel)));
  k.appendChild(el('div','band',t.D?'PEDIDO A DOMICILIO':'PEDIDO PARA RECOGER'));k.appendChild(el('p','',longDate(t.at)));k.appendChild(el('p','','Cliente: '+t.name));if(t.addr)k.appendChild(el('p','',t.addr));
  t.lines.forEach(function(l){rs.appendChild(row(l.q+' × '+l.n,fmt(l.c)));if(l.d)rs.appendChild(el('small','',l.d));});if(t.D)rs.appendChild(row('Envío',t.fee?fmt(t.fee):'Gratis'));k.appendChild(rs);
  var b=el('div','big2');b.appendChild(el('span','','Total'));b.appendChild(el('span','',fmt(t.total)));k.appendChild(b);
- k.appendChild(el('p','','Pago: '+t.pay));k.appendChild(el('p','','¡Gracias por su compra!'));k.appendChild(el('small','','Este ticket no es una factura.'));}
-function ticketText(t){return DATA.name+'\n'+longDate(t.at)+'\n\n'+t.lines.map(function(l){return l.q+' × '+l.n+' - '+fmt(l.c)+(l.d?'\n   '+l.d:'');}).join('\n')+(t.D?'\nEnvío: '+fmt(t.fee):'')+'\n\nTotal: '+fmt(t.total)+'\nPago: '+t.pay;}
+ var pr=el('div','rows');payRows(t).forEach(function(x){pr.appendChild(row(x[0],x[1]));});k.appendChild(pr);k.appendChild(el('p','','¡Gracias por su compra!'));k.appendChild(el('small','','Este ticket no es una factura.'));}
+function ticketText(t){return DATA.name+'\n'+longDate(t.at)+'\n\n'+t.lines.map(function(l){return l.q+' × '+l.n+' - '+fmt(l.c)+(l.d?'\n   '+l.d:'');}).join('\n')+(t.D?'\nEnvío: '+fmt(t.fee):'')+'\n\nTotal: '+fmt(t.total)+'\n'+payRows(t).map(function(x){return x[0]+': '+x[1];}).join('\n');}
 $('ttk').onclick=function(){if(!mine||!mine.t)return;drawTicket(mine.t);show('ticket');};
 $('kclose').onclick=function(){hide('ticket');};
 $('kprint').onclick=function(){document.body.classList.add('ptk');window.print();setTimeout(function(){document.body.classList.remove('ptk');},500);};
@@ -908,7 +954,7 @@ function drawPn(){document.querySelectorAll('[data-pn]').forEach(function(p){var
  var b=el('button','lnk','Ver aviso de privacidad completo');b.type='button';b.onclick=openPriv;p.appendChild(b);});}
 function openPriv(){var b=$('pvb'),call=DATA.tel?'llama al '+phone(DATA.tel)+' o ve a la sucursal':'ve a la sucursal';b.textContent='';function sec(h,t){b.appendChild(el('h4','',h));b.appendChild(el('p','',t));}
  sec('Quién es responsable de tus datos',owner()+'. Este aviso es provisional: falta agregar el nombre legal del responsable. Mientras tanto, puedes pedirlo en la sucursal.');
- sec('Qué datos usamos','Para tu pedido: nombre, teléfono y, si es a domicilio, dirección, referencias y la ubicación que decidas compartir. Si pides factura: RFC, nombre o razón social, código postal, régimen, uso de la factura y tu correo o WhatsApp. Si entras con Google: tu nombre, correo y foto de perfil. Al mandar un pedido o pedir factura también usamos la dirección de internet de tu conexión, guardada en clave.');
+ sec('Qué datos usamos','Para tu pedido: nombre, teléfono y, si es a domicilio, dirección, referencias, la ubicación que decidas compartir, además de cómo pagas y con cuánto, para tu cambio y tu ticket; nunca los números de tu tarjeta. Si pides factura: RFC, nombre o razón social, código postal, régimen, uso de la factura y tu correo o WhatsApp. Si entras con Google: tu nombre, correo y foto de perfil. Al mandar un pedido o pedir factura también usamos la dirección de internet de tu conexión, guardada en clave.');
  sec('Datos sensibles','No los pedimos. Si escribes en las notas algo de tu salud, como una alergia, solo se usa para preparar ese pedido; si prefieres no escribirlo, dínoslo por teléfono.');
  sec('Para qué los usamos','Son necesarios para atenderte: preparar, entregar y cobrar tu pedido, avisarte cómo va, hacer tu factura, aclarar dudas y evitar pedidos falsos. Si desde un teléfono se hacen pedidos falsos, la tienda puede dejar de recibir sus pedidos en línea. La cuenta para ver tus compras es opcional y solo se abre si tú entras. No hacemos publicidad con tus datos ni los vendemos.');
  sec('Quién más los ve','Quien lleva tu pedido, y nuestro contador si pides factura. La información se guarda con Supabase y la entrada a tu cuenta es con Google; sus servidores pueden estar fuera de México. Si mandas tu pedido o recibes tu factura por WhatsApp o Gmail, también pasa por esos servicios. Fuera de eso no los transferimos, salvo que una autoridad lo pida conforme a la ley.');
