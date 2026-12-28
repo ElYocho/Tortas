@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sIa4K79xG43vjnjHmmTLyzzBKnpQKEfgdMJZzx6xiBE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://gortkyjmvamltknffiwn.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-unz/WTFVEqZwuiwLbvDHKIsG0C/k9PUPfYTmfCl7Bs8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://gortkyjmvamltknffiwn.supabase.co; base-uri 'none'; form-action 'none'">
 <title>TORTAS LAS TRADICIONALES · Menú</title>
 <meta name="description" content="Menú y precios de TORTAS LAS TRADICIONALES, sucursal EJE">
 <meta property="og:title" content="TORTAS LAS TRADICIONALES · Menú">
@@ -201,7 +201,7 @@ footer{background:var(--head);color:#cfccbf;font-size:.88rem;text-align:center;p
 <div id="cadd-wrap"><h4 data-i="plus">¿Quieres agregarle algo?</h4><div class="pills" id="cadd"></div></div>
 <h4 data-i="pen">¿Algo más que debamos saber?</h4>
 <textarea id="cnote2" rows="2" maxlength="140" placeholder="Ej. bien cocido, poquito picante…"></textarea>
-<h4>Cantidad</h4><div class="qty"><button type="button" id="cminus" aria-label="Quitar uno">−</button><span class="n" id="cq">1</span><button type="button" id="cplus" aria-label="Agregar uno">+</button></div>
+<h4>Cantidad</h4><div class="qty"><button type="button" id="cminus" aria-label="Quitar uno">−</button><span class="n" id="cq">1</span><button type="button" id="cplus" aria-label="Agregar uno">+</button></div><p class="d" id="cmax" aria-live="polite"></p>
 <div class="actions"><button class="btn" id="ccancel" type="button">Cancelar</button><button class="btn fill" id="cok" type="button"></button></div>
 </div></div>
 
@@ -340,7 +340,7 @@ function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(
 var MENU={},ADDP={};
 function index(){MENU={};ADDP={};DATA.cats.forEach(function(c){c.items.forEach(function(p){p.drink=c.drinks;p.m=p.m||[];
   p.c=p.c.filter(function(g){if(!g.u||Date.now()<g.u)return true;p.fl=true;return false;}); /* el sabor del agua vale solo ese día */
-  if(p.s&&p.s.length)p.c=[{n:'¿Cuál?',o:p.s.map(function(x){return x.n;})}]; /* las variedades del inventario, con cuántas quedan (hasta 20) */
+  if(p.s&&p.s.length)p.c=[{n:'¿Cuál?',o:p.s.map(function(x){return x.n;})}]; /* las variedades del inventario; cuántas quedan (hasta 20) solo sirve de tope, NUNCA se enseña */
   p.b=p.b.filter(function(n){return p.m.indexOf(n)<0;}); /* b: lo que se puede quitar; m: lo principal, que no se quita */
   MENU[p.id]=p;});});DATA.add.forEach(function(a){ADDP[a.n]=a.p;});}
 
@@ -357,6 +357,7 @@ function sells(p){return !p.drink||(DATA.drinks&&!storeOnly(p));}
 function storeOnly(p){return /vidrio|caf[eé]/i.test(p.n);}
 function gone(p){return outP(p.id)||p.m.some(outI)||!!p.s&&p.s.length>0&&p.s.every(function(x){return x.q<1;});}
 function stock(p,o){var x=p.s&&p.s.filter(function(y){return y.n===o;})[0];return x?x.q:99;}
+var MAX='Es lo máximo que puedes pedir por ahora.';
 /* cuántas más se pueden pedir, contando lo que ya está en el pedido */
 function left(p,o){return stock(p,o)-cart.reduce(function(s,c){return s+(c.id===p.id&&c.ch[0]===o?c.qty:0);},0);}
 function can(p){return !gone(p)&&today(p)&&sells(p);}
@@ -419,7 +420,7 @@ function key(c){return JSON.stringify([c.id,c.ch,c.rem,c.add,c.note]);}
 function unit(c){var p=MENU[c.id];return p?c.add.reduce(function(s,a){return s+(ADDP[a]||0);},p.p):0;}
 function problem(c){var p=MENU[c.id];
  if(!p||!can(p))return 'Ya no hay. Quítalo para continuar.';
- if(p.s&&c.ch.length===1){var h=stock(p,c.ch[0]);if(h<1)return 'Se acabó: '+c.ch[0]+'. Quítalo y elige otra.';if(left(p,c.ch[0])<0)return h===1?'Solo queda 1.':'Solo quedan '+h+'.';}
+ if(p.s&&c.ch.length===1){var h=stock(p,c.ch[0]);if(h<1)return 'Se acabó: '+c.ch[0]+'. Quítalo y elige otra.';if(left(p,c.ch[0])<0)return 'No alcanza para esa cantidad. Baja la cantidad.';}
  var bad=c.ch.concat(c.add).filter(outI)[0];if(bad)return 'Se acabó: '+low(bad)+'. Quítalo y elígelo otra vez.';
  if(c.add.some(function(a){return !(a in ADDP);})||c.rem.some(function(n){return p.m.indexOf(n)>=0;})||c.ch.length!==p.c.length||p.c.some(function(g,i){return g.o.indexOf(c.ch[i])<0;}))return 'Este platillo cambió. Quítalo y elígelo otra vez.';
  return '';}
@@ -486,8 +487,7 @@ function qtyBox(n,minus,plus,max){var q=el('div','qty'),a=el('button','','−'),
 function row(name,price){var r=el('div','r');r.appendChild(el('b','',name));r.appendChild(el('i','lead'));r.appendChild(el('span','price',price));return r;}
 function card(p,c){var ok=can(p),it=el('div','item'+(ok||(p.drink&&!gone(p))?'':' out')),w=el('div','w'),t=el('div','t'),s=el('div','side');
  var rw=row(p.n,fmt(p.p));rw.insertBefore(pic(dish(p,c)),rw.firstChild);it.appendChild(rw);it.appendChild(w);w.appendChild(t);w.appendChild(s);
- var d=[],all=p.m.concat(p.b).map(low).join(', ');if(all)d.push(all.charAt(0).toUpperCase()+all.slice(1));if(p.s){var hay=p.s.filter(function(x){return x.q>0;});if(hay.length)d.push('Hay: '+hay.map(function(x){return x.n+(x.q<=5?x.q===1?' (queda 1)':' (quedan '+x.q+')':'');}).join(', '));}
- else p.c.forEach(function(g){d.push(g.n+': '+g.o.filter(function(o){return !outI(o);}).join(' o '));});
+ var d=[],all=p.m.concat(p.b).map(low).join(', ');if(all)d.push(all.charAt(0).toUpperCase()+all.slice(1));if(!p.s)p.c.forEach(function(g){d.push(g.n+': '+g.o.filter(function(o){return !outI(o);}).join(' o '));});
  if(p.fl)d.push('Sabor de hoy por confirmar');
  d.forEach(function(x){t.appendChild(el('div','d',x));});
  if(p.w)t.appendChild(pre('clock',el('div','d warn ask','Disponible: '+WD.filter(function(_,i){return p.w&(1<<i);}).join(', '))));
@@ -535,7 +535,7 @@ function flip(l,n){var i=l.indexOf(n);if(i>=0)l.splice(i,1);else l.push(n);drawC
 function drawCust(){var p=MENU[cur.id];if(!p||!can(p)){hide('cust');return;}
  $('cn').textContent=p.n;var ch=$('cchoices');ch.textContent='';
  p.c.forEach(function(g,i){ch.appendChild(el('h4','',p.s?'¿Cuál quieres?':g.n+' (elige una)'));var w=el('div','pills');
-  g.o.forEach(function(o){var h=p.s?left(p,o):99,no=outI(o)||h<1;w.appendChild(fp(o,pill(o+(no?p.s&&stock(p,o)>0?' · ya las tienes todas':' · agotado':h<=5?h===1?' · queda 1':' · quedan '+h:''),cur.ch[i]===o,function(){cur.ch[i]=o;drawCust();},no)));});ch.appendChild(w);});
+  g.o.forEach(function(o){var h=p.s?left(p,o):99,no=outI(o)||h<1;w.appendChild(fp(o,pill(o+(no?p.s&&stock(p,o)>0?' · ya no puedes agregar más':' · agotado':''),cur.ch[i]===o,function(){cur.ch[i]=o;drawCust();},no)));});ch.appendChild(w);});
  var r=$('crem');r.textContent='';$('crem-wrap').style.display=p.b.length||p.m.length?'':'none';
  p.m.forEach(function(n){var b=pill(''+n+' (principal)',false,null,true);b.className='pill lock';b.title='Es el ingrediente principal, no se puede quitar';r.appendChild(fp(n,b));});
  p.b.forEach(function(n){if(outI(n)){r.appendChild(fp(n,pill('Hoy no hay '+low(n),false,null,true)));return;}
@@ -544,7 +544,7 @@ function drawCust(){var p=MENU[cur.id];if(!p||!can(p)){hide('cust');return;}
  if(!p.x&&!p.drink)DATA.add.forEach(function(x){var inb=has(p,x.n);if(x.p===0&&inb)return;shown++;var no=outI(x.n);
   a.appendChild(fp(x.n,pill((inb?'Extra ':'+ ')+low(x.n)+(no?' · agotado':x.p>0?' +'+fmt(x.p):''),cur.add.indexOf(x.n)>=0,function(){var k=cur.rem.indexOf(x.n);if(k>=0)cur.rem.splice(k,1);flip(cur.add,x.n);},no)));});
  $('cadd-wrap').style.display=shown?'':'none';
- var top=p.s&&cur.ch[0]?Math.max(1,Math.min(20,left(p,cur.ch[0]))):20;if(cur.qty>top)cur.qty=top;$('cplus').disabled=cur.qty>=top;
+ var top=p.s&&cur.ch[0]?Math.max(1,Math.min(20,left(p,cur.ch[0]))):20;if(cur.qty>top)cur.qty=top;$('cplus').disabled=cur.qty>=top;$('cmax').textContent=cur.qty>=top&&p.s&&cur.ch[0]?MAX:'';
  $('cq').textContent=cur.qty;var miss=cur.ch.some(function(c){return !c;});
  $('cok').disabled=miss;$('cok').textContent=miss?'Elige una opción':'Agregar · '+fmt(unit(cur)*cur.qty);}
 $('cminus').onclick=function(){if(cur.qty>1){cur.qty--;drawCust();}};$('cplus').onclick=function(){if(cur.qty<20){cur.qty++;drawCust();}};
@@ -970,8 +970,8 @@ $('barbtn').onclick=function(){drawForm();show('sheet');};$('close').onclick=fun
 
 function render(){drawMenu();var n=count();$('how3').textContent=direct()?'envía tu pedido para seguir aquí cómo va':'envía tu pedido por WhatsApp';$('bar').style.display=n&&(DATA.wa||direct())?'block':'none';document.body.classList.toggle('cart',$('bar').style.display==='block');var bb=$('barbtn');bb.textContent='';bb.appendChild(el('span','',(adding&&canAdd()?'Agregar a mi pedido (':'Ver mi pedido (')+n+')'));pre('cart',bb.firstChild);bb.appendChild(el('span','',fmt(goods())));
  var x=$('lines');x.textContent='';cart.forEach(function(c){var p=MENU[c.id],d=el('div','line'),l=el('div','l'),bad=problem(c);
-  var rw=row(p?p.n:'Platillo',fmt(unit(c)*c.qty));if(p)rw.insertBefore(pic(dish(p)),rw.firstChild);l.appendChild(rw);l.appendChild(el('small','',detail(c)));if(bad)l.appendChild(el('small','bad',''+bad));
-  d.appendChild(l);d.appendChild(qtyBox(c.qty,function(){c.qty--;sync();},function(){c.qty++;sync();},!!bad||c.qty>=20||!!(p&&p.s&&left(p,c.ch[0])<1)));x.appendChild(d);});
+  var rw=row(p?p.n:'Platillo',fmt(unit(c)*c.qty));if(p)rw.insertBefore(pic(dish(p)),rw.firstChild);l.appendChild(rw);l.appendChild(el('small','',detail(c)));var full=!!(p&&p.s&&left(p,c.ch[0])<1);if(bad)l.appendChild(el('small','bad',''+bad));else if(full)l.appendChild(el('small','',MAX));
+  d.appendChild(l);d.appendChild(qtyBox(c.qty,function(){c.qty--;sync();},function(){c.qty++;sync();},!!bad||c.qty>=20||full));x.appendChild(d);});
  if(!n)hide('sheet');drawForm();}
 
 /* ---- conexión con el punto de venta ---- */
