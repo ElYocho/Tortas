@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-unz/WTFVEqZwuiwLbvDHKIsG0C/k9PUPfYTmfCl7Bs8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://gortkyjmvamltknffiwn.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8uYMAu+s204gV8ndNXnsEUUq1kPnXY0BiXJj6IMBEAY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://gortkyjmvamltknffiwn.supabase.co; base-uri 'none'; form-action 'none'">
 <title>TORTAS LAS TRADICIONALES · Menú</title>
 <meta name="description" content="Menú y precios de TORTAS LAS TRADICIONALES, sucursal EJE">
 <meta property="og:title" content="TORTAS LAS TRADICIONALES · Menú">
@@ -338,7 +338,7 @@ function norm(s){return low(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 function clean(s){return String(s||'').replace(/\*/g,'').replace(/\s+/g,' ').trim();}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 var MENU={},ADDP={};
-function index(){MENU={};ADDP={};DATA.cats.forEach(function(c){c.items.forEach(function(p){p.drink=c.drinks;p.m=p.m||[];
+function index(){MENU={};ADDP={};DATA.cats.forEach(function(c){c.items.forEach(function(p){p.drink=c.drinks;p.m=p.m||[];p.f=p.f||[];
   p.c=p.c.filter(function(g){if(!g.u||Date.now()<g.u)return true;p.fl=true;return false;}); /* el sabor del agua vale solo ese día */
   if(p.s&&p.s.length)p.c=[{n:'¿Cuál?',o:p.s.map(function(x){return x.n;})}]; /* las variedades del inventario; cuántas quedan (hasta 20) solo sirve de tope, NUNCA se enseña */
   p.b=p.b.filter(function(n){return p.m.indexOf(n)<0;}); /* b: lo que se puede quitar; m: lo principal, que no se quita */
@@ -417,15 +417,18 @@ var toastT=0;function toast(t){var b=$('toast');b.textContent='';b.appendChild(s
 var cart=[],saved=store('tlt_cart');
 if(saved&&Date.now()-saved.t<6*3600e3&&Array.isArray(saved.c))cart=saved.c;
 function key(c){return JSON.stringify([c.id,c.ch,c.rem,c.add,c.note]);}
-function unit(c){var p=MENU[c.id];return p?c.add.reduce(function(s,a){return s+(ADDP[a]||0);},p.p):0;}
+function cost(p,a){return p.f.indexOf(a)>=0?0:ADDP[a]||0;} /* f: lo que a ese platillo se le agrega sin costo */
+function picks(c){return c.ch.join('|').split('|').filter(Boolean);} /* cuando se pueden combinar (k), van juntas: Bistec|Pastor */
+function fits(g,v){return !!v&&(g.k?v.split('|'):[v]).every(function(o){return g.o.indexOf(o)>=0;});}
+function unit(c){var p=MENU[c.id];return p?c.add.reduce(function(s,a){return s+cost(p,a);},p.p):0;}
 function problem(c){var p=MENU[c.id];
  if(!p||!can(p))return 'Ya no hay. Quítalo para continuar.';
  if(p.s&&c.ch.length===1){var h=stock(p,c.ch[0]);if(h<1)return 'Se acabó: '+c.ch[0]+'. Quítalo y elige otra.';if(left(p,c.ch[0])<0)return 'No alcanza para esa cantidad. Baja la cantidad.';}
- var bad=c.ch.concat(c.add).filter(outI)[0];if(bad)return 'Se acabó: '+low(bad)+'. Quítalo y elígelo otra vez.';
- if(c.add.some(function(a){return !(a in ADDP);})||c.rem.some(function(n){return p.m.indexOf(n)>=0;})||c.ch.length!==p.c.length||p.c.some(function(g,i){return g.o.indexOf(c.ch[i])<0;}))return 'Este platillo cambió. Quítalo y elígelo otra vez.';
+ var bad=picks(c).concat(c.add).filter(outI)[0];if(bad)return 'Se acabó: '+low(bad)+'. Quítalo y elígelo otra vez.';
+ if(c.add.some(function(a){return !(a in ADDP);})||c.rem.some(function(n){return p.m.indexOf(n)>=0;})||c.ch.length!==p.c.length||p.c.some(function(g,i){return !fits(g,c.ch[i]);}))return 'Este platillo cambió. Quítalo y elígelo otra vez.';
  return '';}
 function has(p,n){return p.m.concat(p.b).some(function(b){return low(b)===low(n);});}
-function detail(c){var p=MENU[c.id],o=c.ch.slice();if(!p)return '';
+function detail(c){var p=MENU[c.id],o=picks(c);if(!p)return '';
  var no=p.b.filter(function(n){return c.rem.indexOf(n)>=0||outI(n);}); /* lo agotado también va dicho, para que cocina lo vea */
  no.forEach(function(n){o.push('Sin '+low(n));});if(p.b.length&&!no.length)o.push('Con todo');
  c.add.forEach(function(n){o.push((has(p,n)?'Extra ':'+ ')+low(n));});if(c.note)o.push('Nota: '+c.note);return o.join(' · ');}
@@ -454,6 +457,8 @@ var FOOD={Jitomate:[['#d0402b','#8c2114','M12 21c-5 0-8.5-3-8.5-7S7 7 12 7s8.5 3
  Mayonesa:[['#fbf3d2','#a08c5a','M6 8h12v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z'],['#3f74a3','#28506f','M5.5 3.5h13V8h-13z'],['#3f74a3','','M6 12.5h12v4H6z']],
  Jamon:[['#ea9a94','#a8453f','M3.5 12c0-5 4-8.5 9.5-8.5s8.5 4.5 7.5 9.5-5 8-9.5 7.5-7.5-4-7.5-8.5z'],['#fbe3dc','','M9 11c1-2.5 4.5-2.5 5.5-.5s-1 4-3 3.5-3.5-1-2.5-3z']],
  Milanesa:[['#dc9f42','#8f5a17','M3.5 13c-1-4 3-8.5 7-8.5 3 0 4.5-1 7.5 1s3.5 7 1.5 10-6 2-8 4-7-1.5-8-6.5z'],['','#8f5a17','M9 9.5h.01M13 8.5h.01M16.5 11.5h.01M12 13h.01M7.5 14h.01M15.5 15.5h.01M10.5 17h.01']],
+ Bistec:[['#8a4a26','#4e2410','M4 9c2-4 7-5 11-4.5s6.5 3 6 7-3.5 3-5.5 5.5-6 3-8.5 1S2.5 13 4 9z'],['','#4e2410','M8 9l3 6M12 8l3 6M16 7.5l2 4']],
+ Pastor:[['','#5b3a1e','M12 1.5V3M12 19v3.5M9 22.5h6'],['#f6c84a','#a87408','M9 3h6l1 3.5H8z'],['#c8451f','#7a2410','M6.5 6.5h11l1 4.5-3 8h-7l-3-8z'],['','#f3a24a','M8 10.5h8M8.5 14h7M10 17h4']],
  Pierna:[['#f5ecd6','#a08c5a','M10 18.5L5.5 14l-2 2c-1.5-.3-2.5 1.5-1 2.7.3.2.7.3.7.3s.1.5.3.8c1.2 1.4 3 .5 2.7-1z'],['#b9593a','#7a3019','M14 3c4.5 0 7.5 3 7.5 7s-4 7-7.5 7c-2 0-3 1-4 2l-4.5-4.5c1-1 2.5-2 2.5-4.5 0-4 2-7 6-7z'],['','#f0b9a0','M13 6.5c2.5-.5 4.5 1 5 3']],
  Salchicha:[['#cf5a3f','#86301c','M4.5 14l9.5-9.5a3.9 3.9 0 0 1 5.5 5.5L10 19.5A3.9 3.9 0 0 1 4.5 14z'],['','#f6c9a8','M9 12l3 3M12 9l3 3M15 6l3 3']],
  Chorizo:[['','#5d170d','M10.5 10.5l3 3M4 5L2.5 3.5M20 19l1.5 1.5'],['#a5301d','#5d170d','M2.7 8a4.8 4.3 0 1 0 9.6 0 4.8 4.3 0 1 0 -9.6 0z'],['#a5301d','#5d170d','M11.7 16a4.8 4.3 0 1 0 9.6 0 4.8 4.3 0 1 0 -9.6 0z'],['','#f3c4a4','M6 7h.01M9 9.5h.01M8.5 6.5h.01M15 15h.01M18 17.5h.01M17.5 14.5h.01']],
@@ -471,7 +476,7 @@ var FOOD={Jitomate:[['#d0402b','#8c2114','M12 21c-5 0-8.5-3-8.5-7S7 7 12 7s8.5 3
  Agua:[['#7db4d6','#2f6488','M9 3h6v3l1.5 3v11a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V9L9 6z'],['#e8f3fa','','M7.5 12h9v4h-9z'],['#2f6488','','M9 3h6v2.5H9z']],
  Cafe:[['#8a5a34','#5b3a1e','M4 9h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z'],['','#5b3a1e','M17 11h2a2 2 0 0 1 0 5h-2M8 6c0-1.5 1-1.5 1-3M12.5 6c0-1.5 1-1.5 1-3']],
  Rosca:[['#dda04c','#5b3a1e','M3 12a9 8.5 0 1 0 18 0 9 8.5 0 1 0 -18 0zM8.8 12a3.2 2.8 0 1 0 6.4 0 3.2 2.8 0 1 0 -6.4 0z'],['#c4392a','','M6 8l3-1 .5 2zM15 6l3 2-2 1.5z'],['#4a8a3a','','M5.5 14l3 .5-1 2zM15.5 15.5l3-1-1 3z']]};
-var FKEY=[['queso de puerco','QuesoPuerco'],['queso puerco','QuesoPuerco'],['queso amarillo','QuesoAmarillo'],['asadero','QuesoAsadero'],['queso blanco','QuesoBlanco'],['aguacate','Aguacate'],['taco','Taco'],['quesadilla','Taco'],['jitomate','Jitomate'],['cebolla','Cebolla'],['chile','Chile'],['crema','Crema'],['mostaza','Mostaza'],['mayonesa','Mayonesa'],['jamon','Jamon'],['milanesa','Milanesa'],['pierna','Pierna'],['salchicha','Salchicha'],['chorizo','Chorizo'],['huevo','Huevo'],['champi','Champinon'],['pina','Pina'],['cilantro','Cilantro'],['queso','QuesoAmarillo'],['agua','Agua'],['litro','Agua'],['refresco','Refresco'],['taparrosca','Refresco'],['cafe','Cafe'],['rosca','Rosca'],['torta','Torta']];
+var FKEY=[['queso de puerco','QuesoPuerco'],['queso puerco','QuesoPuerco'],['queso amarillo','QuesoAmarillo'],['asadero','QuesoAsadero'],['queso blanco','QuesoBlanco'],['aguacate','Aguacate'],['taco','Taco'],['quesadilla','Taco'],['jitomate','Jitomate'],['cebolla','Cebolla'],['chile','Chile'],['crema','Crema'],['mostaza','Mostaza'],['mayonesa','Mayonesa'],['jamon','Jamon'],['milanesa','Milanesa'],['pierna','Pierna'],['bistec','Bistec'],['pastor','Pastor'],['salchicha','Salchicha'],['chorizo','Chorizo'],['huevo','Huevo'],['champi','Champinon'],['pina','Pina'],['cilantro','Cilantro'],['queso','QuesoAmarillo'],['agua','Agua'],['litro','Agua'],['refresco','Refresco'],['taparrosca','Refresco'],['cafe','Cafe'],['rosca','Rosca'],['torta','Torta']];
 /* FOOD y FKEY son los mismos dibujos que Food.kt en el punto de venta */
 function food(n){n=norm(n);for(var i=0;i<FKEY.length;i++)if(n.indexOf(FKEY[i][0])>=0)return FKEY[i][1];return '';}
 function pic(k,c){var N='http://www.w3.org/2000/svg',v=document.createElementNS(N,'svg');v.setAttribute('viewBox','0 0 24 24');v.setAttribute('class','f'+(c?' '+c:''));v.setAttribute('aria-hidden','true');
@@ -487,7 +492,8 @@ function qtyBox(n,minus,plus,max){var q=el('div','qty'),a=el('button','','−'),
 function row(name,price){var r=el('div','r');r.appendChild(el('b','',name));r.appendChild(el('i','lead'));r.appendChild(el('span','price',price));return r;}
 function card(p,c){var ok=can(p),it=el('div','item'+(ok||(p.drink&&!gone(p))?'':' out')),w=el('div','w'),t=el('div','t'),s=el('div','side');
  var rw=row(p.n,fmt(p.p));rw.insertBefore(pic(dish(p,c)),rw.firstChild);it.appendChild(rw);it.appendChild(w);w.appendChild(t);w.appendChild(s);
- var d=[],all=p.m.concat(p.b).map(low).join(', ');if(all)d.push(all.charAt(0).toUpperCase()+all.slice(1));if(!p.s)p.c.forEach(function(g){d.push(g.n+': '+g.o.filter(function(o){return !outI(o);}).join(' o '));});
+ var d=[],all=p.m.concat(p.b).map(low).join(', ');if(all)d.push(all.charAt(0).toUpperCase()+all.slice(1));if(!p.s)p.c.forEach(function(g){d.push(g.n+': '+g.o.filter(function(o){return !outI(o);}).join(' o ')+(g.k?' (se pueden combinar)':''));});
+ var fr=p.f.filter(function(n){return !outI(n);}).map(low);if(fr.length)d.push('Sin costo, si lo pides: '+fr.join(', '));
  if(p.fl)d.push('Sabor de hoy por confirmar');
  d.forEach(function(x){t.appendChild(el('div','d',x));});
  if(p.w)t.appendChild(pre('clock',el('div','d warn ask','Disponible: '+WD.filter(function(_,i){return p.w&(1<<i);}).join(', '))));
@@ -534,15 +540,17 @@ function openCust(id){var p=MENU[id];cur={id:id,ch:p.c.map(function(g){var o=g.o
 function flip(l,n){var i=l.indexOf(n);if(i>=0)l.splice(i,1);else l.push(n);drawCust();}
 function drawCust(){var p=MENU[cur.id];if(!p||!can(p)){hide('cust');return;}
  $('cn').textContent=p.n;var ch=$('cchoices');ch.textContent='';
- p.c.forEach(function(g,i){ch.appendChild(el('h4','',p.s?'¿Cuál quieres?':g.n+' (elige una)'));var w=el('div','pills');
-  g.o.forEach(function(o){var h=p.s?left(p,o):99,no=outI(o)||h<1;w.appendChild(fp(o,pill(o+(no?p.s&&stock(p,o)>0?' · ya no puedes agregar más':' · agotado':''),cur.ch[i]===o,function(){cur.ch[i]=o;drawCust();},no)));});ch.appendChild(w);});
+ p.c.forEach(function(g,i){ch.appendChild(el('h4','',p.s?'¿Cuál quieres?':g.n+(g.k?' (elige una o varias)':' (elige una)')));var w=el('div','pills');
+  g.o.forEach(function(o){var h=p.s?left(p,o):99,no=outI(o)||h<1;w.appendChild(fp(o,pill(o+(no?p.s&&stock(p,o)>0?' · ya no puedes agregar más':' · agotado':''),g.k?(cur.ch[i]||'').split('|').indexOf(o)>=0:cur.ch[i]===o,function(){
+   if(g.k){var on=(cur.ch[i]||'').split('|');cur.ch[i]=g.o.filter(function(x){return (on.indexOf(x)>=0)!==(x===o);}).join('|')||null;}else cur.ch[i]=o;drawCust();},no)));});ch.appendChild(w);});
  var r=$('crem');r.textContent='';$('crem-wrap').style.display=p.b.length||p.m.length?'':'none';
  p.m.forEach(function(n){var b=pill(''+n+' (principal)',false,null,true);b.className='pill lock';b.title='Es el ingrediente principal, no se puede quitar';r.appendChild(fp(n,b));});
  p.b.forEach(function(n){if(outI(n)){r.appendChild(fp(n,pill('Hoy no hay '+low(n),false,null,true)));return;}
   var b=pill('Sin '+low(n),false,function(){var k=cur.add.indexOf(n);if(k>=0)cur.add.splice(k,1);flip(cur.rem,n);});if(cur.rem.indexOf(n)>=0)b.className='pill off';r.appendChild(fp(n,b));});
  var a=$('cadd'),shown=0;a.textContent='';
- if(!p.x&&!p.drink)DATA.add.forEach(function(x){var inb=has(p,x.n);if(x.p===0&&inb)return;shown++;var no=outI(x.n);
-  a.appendChild(fp(x.n,pill((inb?'Extra ':'+ ')+low(x.n)+(no?' · agotado':x.p>0?' +'+fmt(x.p):''),cur.add.indexOf(x.n)>=0,function(){var k=cur.rem.indexOf(x.n);if(k>=0)cur.rem.splice(k,1);flip(cur.add,x.n);},no)));});
+ var mix=[];p.c.forEach(function(g){if(g.k)mix=mix.concat(g.o);});
+ if(!p.x&&!p.drink)DATA.add.slice().sort(function(x,y){return p.f.length?(cost(p,x.n)>0)-(cost(p,y.n)>0):0;}).forEach(function(x){var inb=has(p,x.n),z=cost(p,x.n);if(z===0&&inb||mix.indexOf(x.n)>=0)return;shown++;var no=outI(x.n);
+  a.appendChild(fp(x.n,pill((inb?'Extra ':'+ ')+low(x.n)+(no?' · agotado':z>0?' +'+fmt(z):''),cur.add.indexOf(x.n)>=0,function(){var k=cur.rem.indexOf(x.n);if(k>=0)cur.rem.splice(k,1);flip(cur.add,x.n);},no)));});
  $('cadd-wrap').style.display=shown?'':'none';
  var top=p.s&&cur.ch[0]?Math.max(1,Math.min(20,left(p,cur.ch[0]))):20;if(cur.qty>top)cur.qty=top;$('cplus').disabled=cur.qty>=top;$('cmax').textContent=cur.qty>=top&&p.s&&cur.ch[0]?MAX:'';
  $('cq').textContent=cur.qty;var miss=cur.ch.some(function(c){return !c;});
