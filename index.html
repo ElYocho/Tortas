@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H5HHCQV5eyELeRzFfJ2CDFYnz8IZxNCSqPaLEbvgOb0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://gortkyjmvamltknffiwn.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MPfuJ6+gcQhjAC4HoDnOHElx1U87H2IqW6cFRbMKuRs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://gortkyjmvamltknffiwn.supabase.co; base-uri 'none'; form-action 'none'">
 <title>TORTAS LAS TRADICIONALES · Menú</title>
 <meta name="description" content="Menú y precios de TORTAS LAS TRADICIONALES, sucursal EJE">
 <meta property="og:title" content="TORTAS LAS TRADICIONALES · Menú">
@@ -115,6 +115,14 @@ footer{background:var(--head);color:#cfccbf;font-size:.88rem;text-align:center;p
 .r .f{width:38px;height:38px;align-self:center;margin:-4px 2px -4px 0}.line .r .f{width:28px;height:28px}
 .pill.p{padding-left:10px}.pill.off .f{opacity:.45}
 .extras span{display:flex;flex-wrap:wrap;gap:8px 16px}.extras span span{gap:6px;align-items:center}.extras b{color:var(--price);line-height:24px}
+/* mapa de la entrega */
+.mpv{position:relative;margin-top:12px;height:200px;border:1px solid var(--rule);border-radius:3px;overflow:hidden;background:var(--wash)}.mpv canvas{display:block;width:100%;height:100%;cursor:pointer}
+.big3{height:46vh;height:min(46dvh,440px);min-height:220px}.big3 canvas{touch-action:none;cursor:grab}
+.mpin{position:absolute;left:50%;top:50%;width:34px;height:44px;margin:-44px 0 0 -17px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 44'%3E%3Cpath d='M17 43C9 31 2 25 2 16a15 15 0 0 1 30 0c0 9-7 15-15 27z' fill='%23a32015' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M9 17l8-7 8 7M11.500 15.500V23h11v-7.500' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .15s var(--out)}
+.mpin.up{transform:translateY(-7px)}.mpin.q{opacity:.45}
+.osm{position:absolute;right:0;bottom:0;padding:1px 5px;background:rgba(255,255,255,.8);color:#333;font-size:.68rem;text-decoration:none}
+.mz{position:absolute;right:8px;top:8px;display:grid;gap:6px}.mz button{width:44px;height:44px;border:1px solid #1c1b17;border-radius:3px;background:#fff;color:#1c1b17;font-size:1.4rem;line-height:1;cursor:pointer}.mz button:active{background:#f0e37a}
+#mpc{outline:0;margin-bottom:12px}#mpt{display:block;margin-top:10px;font-weight:700}#mpd{color:var(--soft);font-size:.92rem}#mpc.ok #mpt{color:var(--ok)}#mpc.ok .mpv{border:2px solid var(--ok)}#mpc .actions{margin-top:10px}#mpc .d.warn,#mapa .d.warn{display:block}#mnear{margin:10px 0 0;font-weight:700}#mfar:empty{display:none!important}
 /* movimiento */
 @keyframes road{to{transform:translateX(-28px)}}
 @keyframes hop{to{transform:translateY(-3px)}}
@@ -236,6 +244,12 @@ a,button,label.ck{touch-action:manipulation}button,.btn,.tile,#tabs a,.big a{-we
 <div id="ship">
 <input id="cstreet" placeholder="Calle y número" autocomplete="address-line1" maxlength="90" aria-label="Calle y número">
 <input id="ccol" placeholder="Colonia" autocomplete="address-level3" maxlength="50" aria-label="Colonia">
+<div class="d" id="mphint"></div>
+<div id="mpc" tabindex="-1" style="display:none"><div class="mpv"><canvas id="mpv" role="img" aria-label="Mapa con el punto de entrega. Toca para moverlo"></canvas><span id="mppin" class="mpin"></span><a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
+<div role="status"><b id="mpt"></b><span id="mpd"></span></div>
+<p class="d warn ask" id="mpw">Revisa el mapa antes de continuar: puede tener errores o no estar al día. Si el punto no está en tu casa, muévelo.</p>
+<div class="actions"><button class="btn fill" id="mpyes" type="button">Sí, es aquí</button><button class="btn" id="mpmove" type="button"></button></div>
+<button class="lnk" id="mpskip" type="button">No encuentro mi casa, seguir sin punto</button></div>
 <textarea id="crefs" rows="2" maxlength="140" placeholder="Referencias: entre qué calles, color de la casa, portón…" aria-label="Referencias"></textarea>
 <button class="btn geo" id="cgeo" type="button">Agregar mi ubicación (opcional)</button>
 <div class="d" id="cgeolbl"></div>
@@ -317,6 +331,14 @@ a,button,label.ck{touch-action:manipulation}button,.btn,.tile,#tabs a,.big a{-we
 <p class="pn" data-pn="fac"></p></div>
 <div id="fok" class="trk" style="display:none"><div class="scene"><div class="hub end" id="fhub"></div></div><p id="fokt" role="status"></p></div>
 <div class="actions"><div class="ferr" id="ferr" role="alert"></div><button class="btn" id="fclose" type="button">Cerrar</button><button class="btn fill" id="fsend" type="button">Pedir mi factura</button></div>
+</div></div>
+<div class="sheet" id="mapa" role="dialog" aria-modal="true" aria-labelledby="mpgt"><div class="box">
+<h3 id="mpgt">¿Dónde entregamos?</h3><p class="shsub">Mueve el mapa hasta que la punta quede en tu casa.</p>
+<div class="mpv big3"><canvas id="mbig" tabindex="0" role="application" aria-label="Mapa. Muévelo con las flechas y acércalo con más y menos"></canvas><span id="mpin2" class="mpin"></span><div class="mz"><button id="mplus" type="button" aria-label="Acercar">+</button><button id="mminus" type="button" aria-label="Alejar">−</button></div><a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
+<p id="mnear" role="status"></p><p class="d warn ask" id="mfar" role="status"></p>
+<button class="btn geo" id="mme" type="button">Usar mi ubicación</button><div class="d" id="mmsg" role="status"></div>
+<div class="d">El mapa puede tener errores o no estar al día: guíate por tu calle y las de junto.</div>
+<div class="actions"><button class="btn" id="mno" type="button">Cancelar</button><button class="btn fill" id="mok" type="button">Entregar aquí</button></div>
 </div></div>
 <div class="sheet" id="conf" role="dialog" aria-modal="true" aria-labelledby="cft"><div class="box">
 <h3 id="cft">Revisa tu pedido</h3><div class="cd" id="cfcd"><b id="cfn" aria-hidden="true"></b><span id="cfx" role="status"></span></div><dl class="cf" id="cf"></dl><div class="total"><span>Total</span><span id="cftot"></span></div>
@@ -585,7 +607,7 @@ $('cok').onclick=function(){cur.note=clean($('cnote2').value);
  put(cur);cur=null;hide('cust');};
 function topSheet(){return [].filter.call(document.querySelectorAll('.sheet'),function(x){return x.style.display==='flex';}).pop();}
 function show(i){clearTimeout(toastT);$('toast').className='';$(i).style.display='flex';$(i).classList.add('on');document.body.style.overflow='hidden';setTimeout(steps,0);}
-function hide(i){$(i).style.display='none';$(i).classList.remove('on');if(i==='conf')stopConf();if(!topSheet())document.body.style.overflow='';setTimeout(steps,0);}
+function hide(i){$(i).style.display='none';$(i).classList.remove('on');if(i==='conf')stopConf();if(i==='mapa')view=null;if(!topSheet())document.body.style.overflow='';setTimeout(steps,0);}
 /* el botón "atrás" del teléfono cierra lo que esté abierto en vez de salir de la página: con algo abierto hay un paso de más en el historial */
 var going=false;function inStep(){return !!(history.state&&history.state.tlt);}
 function steps(){if(going)return;var o=!!topSheet();
@@ -594,7 +616,7 @@ function steps(){if(going)return;var o=!!topSheet();
 window.addEventListener('popstate',function(){if(going)going=false;else if(!inStep()){var o=topSheet();if(o)hide(o.id);}
  if(!inStep()&&!topSheet())history.scrollRestoration='auto';steps();});
 if(inStep())history.replaceState(null,'');
-['cust','sheet','shsheet','track','ticket','conf','acct','priv','psheet'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===this)hide(i);});});
+['cust','sheet','shsheet','track','ticket','conf','acct','priv','psheet','mapa'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===this)hide(i);});});
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=topSheet();if(o)hide(o.id);});
 
 /* ---- sonidos: uno distinto por cada paso del pedido. El navegador solo deja sonar después de que el cliente toca algo ---- */
@@ -672,9 +694,9 @@ $('pysend').onclick=function(){var e=$('pyerr'),b=this,m=mine,D=m&&m.D,T=m?m.t.t
   function(){e.textContent='No hay conexión. Intenta otra vez o llámanos.';}).then(function(){b.disabled=false;b.textContent='Guardar cambio';});};
 
 /* ---- enviar ---- */
-var me=store('tlt_me')||{},type=me.type==='D'?'D':'R',pick=0,pay='',bill=null,geo='';
+var pt=null,me=store('tlt_me')||{},type=me.type==='D'?'D':'R',pick=0,pay='',bill=null,geo='';
 [['cname','name'],['cphone','phone'],['cstreet','street'],['ccol','col'],['crefs','refs']].forEach(function(f){$(f[0]).value=me[f[1]]||'';});
-function saveMe(){store('tlt_me',{type:type,name:$('cname').value,phone:$('cphone').value,street:$('cstreet').value,col:$('ccol').value,refs:$('crefs').value});}
+function saveMe(){store('tlt_me',{type:type,name:$('cname').value,phone:$('cphone').value,street:$('cstreet').value,col:$('ccol').value,refs:$('crefs').value,pt:pt});}
 ['cname','cphone','cstreet','ccol','crefs'].forEach(function(i){$(i).addEventListener('input',saveMe);}); /* por si la página se recarga a medio pedido */
 var PAY={E:'Efectivo',T:'Transferencia',C:'Tarjeta'};
 function shopTime(v){var a=v.split(':');return +a[0]*60+ +a[1];}
@@ -784,17 +806,168 @@ function drawForm(){if(type==='D'&&!DATA.ship.on)type='R';if(type==='R'&&!canR()
 
  $('winv').style.display=canInv()&&direct()?'':'none';var iv=el('div');[['No',false],['Sí, quiero factura',true]].forEach(function(o){iv.appendChild(pill(o[0],wantInv===o[1],function(){wantInv=o[1];drawForm();}));});
  morph($('cinv'),iv);$('cinvlbl').textContent=wantInv?'Cuando te entreguemos y pagues, aquí mismo te pedimos tus datos fiscales. La factura tarda de 1 a 3 días hábiles.':'';
- drawSums();}
+ lookSoon();drawSums();}
 function drawSums(){var s=$('sums');s.textContent='';
  if(type==='D'){[['Productos',goods()],['Envío',fee()]].forEach(function(r){var d=el('div');d.appendChild(el('span','',r[0]));d.appendChild(el('span','',fmt(r[1])));s.appendChild(d);});}
  $('tot').textContent=fmt(total());drawMode();}
 $('ctime').onchange=drawForm;
-$('cgeo').onclick=function(){var l=$('cgeolbl');if(geo){geo='';this.textContent='Agregar mi ubicación (opcional)';l.textContent='';return;}
+$('cgeo').onclick=function(){var l=$('cgeolbl');if(geo){geo='';pt=null;this.textContent='Agregar mi ubicación (opcional)';l.textContent='';return;}
  if(!navigator.geolocation){l.textContent='Tu teléfono no permite compartir la ubicación aquí. Escribe bien tus referencias.';return;}
  var b=this;l.textContent='Buscando tu ubicación…';
  navigator.geolocation.getCurrentPosition(function(p){geo='https://maps.google.com/?q='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);
   b.textContent='Ubicación agregada (toca para quitarla)';l.textContent=p.coords.accuracy>150?'La ubicación no es muy exacta: revisa que la dirección y las referencias estén completas.':'Úsala solo si estás en el lugar de la entrega.';},
   function(){l.textContent='No se pudo obtener la ubicación. No pasa nada: con la dirección y las referencias basta.';},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});};
+/* ---- mapa para revisar la casa. Las calles, los números y las colonias vienen en mapa.bin (© OpenStreetMap, ver calles/mapa.mjs): la dirección se busca
+   aquí mismo, sin mandársela a nadie. El buscador es el mismo de las apps (StreetName.kt y Houses.kt): si cambia uno, cambia el otro ---- */
+pt=me.pt||null;var MP=null,mpGet=null,mpBad=false,spot=null,skipPt=false,view=null,MU=1.11195;
+function mapRead(buf){var b=new Uint8Array(buf),p=0,dec=new TextDecoder(),i,j,n;
+ function u(){var v=0,k=1,x;do{if(p>=b.length)throw 0;x=b[p++];v+=(x&127)*k;k*=128;}while(x>127);return v;}
+ function s(){var v=u();return v%2?-(v+1)/2:v/2;}
+ function t(){var n=u();p+=n;return dec.decode(b.subarray(p-n,p));}
+ function list(n,f){var a=new Array(n);for(var i=0;i<n;i++)a[i]=f();return a;}
+ function col(A,n,o){var a=new A(n),q=o||0;for(var i=0;i<n;i++){q+=s();a[i]=q;}return a;}
+ if(u()!==1)throw 0;var m={Y:s(),X:s()};m.names=list(u(),t);n=m.n=u();var q=0;
+ m.name=new Uint16Array(n);for(i=0;i<n;i++){q+=u();m.name[i]=q;}m.cls=new Uint8Array(n);for(i=0;i<n;i++)m.cls[i]=u();
+ m.from=new Uint32Array(n+1);for(i=0;i<n;i++)m.from[i+1]=m.from[i]+u();m.py=col(Int32Array,m.from[n],m.Y);m.px=col(Int32Array,m.from[n],m.X);
+ m.tails=list(u(),t);m.hoods=list(u(),function(){return {w:words(t()),y:s()+m.Y,x:s()+m.X};});
+ m.st=[];m.at=[0];for(i=0,n=u();i<n;i++){m.st.push(t());m.at.push(m.at[i]+u());}n=m.at[i];
+ m.num=col(Uint16Array,n);m.hy=col(Uint16Array,n);m.hx=col(Uint16Array,n);m.tail=b.subarray(p,p+n);
+ m.cells=new Map();for(i=0;i<m.n;i++)for(j=m.from[i];j<m.from[i+1]-1;j++){
+  for(var y=Math.floor(Math.min(m.py[j],m.py[j+1])/500);y<=Math.floor(Math.max(m.py[j],m.py[j+1])/500);y++)for(var x=Math.floor(Math.min(m.px[j],m.px[j+1])/500);x<=Math.floor(Math.max(m.px[j],m.px[j+1])/500);x++){
+   var k=y*1e5+x,c=m.cells.get(k);if(!c)m.cells.set(k,c=[]);if(c[c.length-1]!==i)c.push(i);}}
+ m.hc=new Uint32Array(512*512+1);for(i=0;i<n;i++)m.hc[(m.hy[i]>>7)*512+(m.hx[i]>>7)+1]++;for(i=0;i<512*512;i++)m.hc[i+1]+=m.hc[i];
+ var w=m.hc.slice();m.ho=new Uint32Array(n);for(i=0;i<n;i++)m.ho[w[(m.hy[i]>>7)*512+(m.hx[i]>>7)]++]=i;return m;}
+function mapLoad(){return mpGet||(mpGet=fetch('mapa.bin').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){var h=new Uint8Array(b);
+  return h[0]===31&&h[1]===139?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b;}).then(function(b){MP=mapRead(b);}).catch(function(){mpBad=true;}));}
+
+var FILLW='calle avenida av ave boulevard bulevar blvd blv privada priv colonia col fraccionamiento fracc de del la las el los y i no num numero'.split(' '),KINDW='cerrada circuito andador prolongacion callejon calzada retorno paseo camino'.split(' '),
+ SHORTW={fco:'francisco',gral:'general',dr:'doctor',dra:'doctora',lic:'licenciado',prof:'profesor',ing:'ingeniero',sta:'santa',sto:'santo',ma:'maria',cda:'cerrada',cto:'circuito',prol:'prolongacion',and:'andador',nte:'norte',pte:'poniente',ote:'oriente',pto:'puerto',hda:'hacienda'},
+ COLR=/(?:,\s*|\s)(?:colonia|col|fraccionamiento|fracc)\b\.?\s*/,WIDER=/\b(?:blvd|blv|boulevard|bulevar)\b/,LANER=/\b(?:privada|priv|cerrada|cda|andador)\b/,INR=/\b(?:interior|int|departamento|depto|dpto|local|piso)\b.*/,LOTR=/\b(?:mz|mza|manzana|lt|lote)\b/;
+function bare(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function toks(s){return bare(s).split(/[^a-z0-9]+/).filter(Boolean);}
+function words(s){return toks(s).filter(function(w){return FILLW.indexOf(w)<0;}).map(function(w){return SHORTW.hasOwnProperty(w)?SHORTW[w]:w;}).filter(function(w,i,l){return l.indexOf(w)===i;});}
+function digit(w){return w.charCodeAt(0)<58;}
+function slack(w){return w.length>=8?2:w.length>=5?1:0;}
+function apart(a,b){if(a===b)return 0;if(Math.abs(a.length-b.length)>2||Math.min(a.length,b.length)<4)return 9;var p=[],i,j,c;for(j=0;j<=b.length;j++)p.push(j);
+ for(i=0;i<a.length;i++){c=[i+1];for(j=0;j<b.length;j++)c.push(Math.min(p[j+1]+1,c[j]+1,p[j]+(a[i]===b[j]?0:1)));p=c;}return p[b.length];}
+var nameW={};function nameOf(s){return nameW.hasOwnProperty(s)?nameW[s]:nameW[s]=(function(){var b=bare(s),w=words(s);return {d:w.filter(digit),n:w.filter(function(x){return !digit(x);}),wide:WIDER.test(b),lane:LANER.test(b)};})();}
+function asked(street){var h=bare(street),m=COLR.exec(h);h=(m?h.slice(0,m.index):h.split(',')[0]).replace(INR,'');var w=words(h),pl=w.filter(function(x){return !digit(x);});
+ return {h:h,all:w,plain:pl,first:pl.filter(function(x){return KINDW.indexOf(x)<0;})[0],wide:WIDER.test(h),lane:LANER.test(h)};}
+function loose(a,l){var r=9;for(var i=0;i<l.length&&r;i++)r=Math.min(r,apart(a,l[i]));return r;}
+function score(q,s){if(!q.first)return 0;var t=nameOf(s);if(!t.n.length||t.d.some(function(d){return q.all.indexOf(d)<0;})||loose(q.first,t.n)>slack(q.first))return 0;
+ function ok(l){return function(w){return KINDW.indexOf(w)>=0||loose(w,l)<=slack(w);};}var a=t.n.every(ok(q.plain)),b=q.plain.every(ok(t.n));if(!a&&!b)return 0;
+ var ty=q.plain.reduce(function(n,w){var d=loose(w,t.n);return n+(d<=slack(w)?d:0);},0);return (a&&b?3:a?2:1)-ty*.4+(q.wide===t.wide?.2:0)-(!q.lane&&t.lane?.3:0);}
+function houseNo(q,s){if(LOTR.test(q.h))return null;var l=toks(q.h);toks(s).forEach(function(d){if(digit(d)){var i=l.indexOf(d);if(i>=0)l.splice(i,1);}});
+ var nm=-1,i,at=-1;for(i=0;i<l.length&&nm<0;i++)if(!digit(l[i])&&FILLW.indexOf(l[i])<0)nm=i;for(i=0;i<l.length;i++)if(digit(l[i])){if(i>nm){at=i;break;}if(at<0)at=i;}
+ if(at<0)return null;var n=parseInt(l[at],10);if(!n)return null;var t=l[at].replace(/^\d+/,'')||(/^[a-z]$/.test(l[at+1]||'')?l[at+1]:'');return [n,t.toUpperCase()];}
+function metersTo(a,b,c,d){return Math.hypot((c-a)*MU,(d-b)*MU*Math.cos(a/1e5*Math.PI/180));}
+function hoodOf(col){var w=words(String(col||'').split(',')[0]);if(w.every(function(x){return ['leon','gto','guanajuato','mexico'].indexOf(x)>=0;}))return {said:false,near:[]};
+ function hit(a,b){return a.every(function(x){return b.some(function(y){return apart(x,y)<=(digit(x)?0:slack(x));});});}
+ var pl=w.filter(function(x){return !/^\d+$/.test(x);});if(!pl.length)pl=w;var best=1,near=[];
+ MP.hoods.forEach(function(h){var v=h.w,s=!v.length?0:v.length===w.length&&hit(w,v)&&hit(v,w)?4:hit(w,v)?3:pl.length===v.length&&hit(pl,v)&&hit(v,pl)?2:hit(v,pl)&&v.some(function(x){return x.length>3;})?1:0;
+  if(s>best){best=s;near=[];}if(s&&s===best)near.push(h);});return {said:true,near:near};}
+function findHouse(street,col){var q=asked(street),H=hoodOf(col),near=H.near,top=0,sc=[],hits=[],close=[],m=MP;
+ function away(y,x){return near.length?Math.min.apply(null,near.map(function(h){return metersTo(h.y,h.x,y,x);})):0;}
+ m.st.forEach(function(s,i){var v=score(q,s);if(v>0){sc.push([i,v]);top=Math.max(top,v);}});
+ sc.forEach(function(e){var s=e[0],no=houseNo(q,m.st[s]);if(!no)return;for(var i=m.at[s];i<m.at[s+1];i++){var gap=Math.abs(m.num[i]-no[0]);if(gap>30)continue;
+  var y=m.Y+m.hy[i],x=m.X+m.hx[i],far=away(y,x);if(far>1400)continue;var o={y:y,x:x,name:m.st[s]+' '+m.num[i]+m.tails[m.tail[i]],no:no[0]+no[1],num:m.num[i]+m.tails[m.tail[i]],cost:far+(top-e[1])*700};
+  if(!gap){if(no[1]!==m.tails[m.tail[i]])o.cost+=15;hits.push(o);}else if(near.length){o.cost+=gap*25+(gap%2?60:0);close.push(o);}}});
+ function least(l){return l.reduce(function(a,b){return !a||b.cost<a.cost?b:a;},null);}
+ var h=least(hits);if(h){h.kind=(near.length||!H.said)&&!hits.some(function(o){return metersTo(o.y,o.x,h.y,h.x)>120&&(!near.length||o.cost<h.cost*1.8+150);})?'sure':'maybe';return h;}
+ h=least(close);if(h){h.kind='next';return h;}
+ /* sin el número: la calle, si se sabe cuál es */
+ var rs=[];top=0;m.names.forEach(function(s,i){var v=s?score(q,s):0;if(v>0){rs[i]=v;top=Math.max(top,v);}});var best=null,box=[];
+ if(top)for(var r=0;r<m.n;r++)if(rs[m.name[r]]>=top-.05){var k=(m.from[r]+m.from[r+1])>>1,far=away(m.py[k],m.px[k]);if(near.length)for(var j=m.from[r];j<m.from[r+1];j++){var a=away(m.py[j],m.px[j]);if(a<far){far=a;k=j;}}var o={y:m.py[k],x:m.px[k],name:m.names[m.name[r]],kind:'road',cost:far};if(far<=1400){box.push(o);if(!best||o.cost<best.cost)best=o;}}
+ if(best&&(near.length||box.every(function(o){return metersTo(o.y,o.x,best.y,best.x)<800;})))return best;
+ if(near.length)return {y:near[0].y,x:near[0].x,kind:'hood',name:clean(col)};
+ var c=/(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)/.exec(DATA.map||'');c=c?{y:Math.round(c[1]*1e5),x:Math.round(c[2]*1e5)}:{y:2112200,x:-10168300};c.kind='none';return inMap(c)?c:{y:2112200,x:-10168300,kind:'none'};}
+function inMap(c){return c.y>MP.Y&&c.y<MP.Y+22000&&c.x>MP.X&&c.x<MP.X+28000;}
+/* la casa del mapa más cercana al punto, para que el cliente la reconozca */
+function nearHouse(c){var y=c.y-MP.Y,x=c.x-MP.X,b=null,d=45;for(var i=(y>>7)-1;i<=(y>>7)+1;i++)for(var j=(x>>7)-1;j<=(x>>7)+1;j++)if(i>=0&&j>=0&&i<512&&j<512)for(var k=MP.hc[i*512+j];k<MP.hc[i*512+j+1];k++){
+  var h=MP.ho[k],e=metersTo(c.y,c.x,MP.Y+MP.hy[h],MP.X+MP.hx[h]);if(e<d){d=e;b=h;}}
+ if(b===null)return '';for(var lo=0,hi=MP.st.length;lo<hi-1;){var mid=(lo+hi)>>1;if(MP.at[mid]<=b)lo=mid;else hi=mid;}return MP.st[lo]+' '+MP.num[b]+MP.tails[MP.tail[b]];}
+
+/* c = centro {y,x} y s = pixeles por metro */
+function drawMap(cv,c){var big=cv.id==='mbig';var w=cv.clientWidth,h=cv.clientHeight,m=MP;if(!m||!w||!h)return;var r=Math.min(window.devicePixelRatio||1,2.5),g=cv.getContext('2d'),s=c.s;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r);}
+ var dk=!!window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches,ky=s*MU,kx=ky*Math.cos(c.y/1e5*Math.PI/180),C=dk?['#24231d','#45423a','#8c8233','#12110f','#f1efe6','#b9b4a2']:['#f1eddc','#fff','#f2e296','#d8d3c0','#1c1b17','#6d6959'];
+ function X(x){return w/2+(x-c.x)*kx;}function Y(y){return h/2-(y-c.y)*ky;}
+ g.setTransform(r,0,0,r,0,0);g.fillStyle=C[0];g.fillRect(0,0,w,h);g.lineCap=g.lineJoin='round';
+ var y0=c.y-h/2/ky-40,y1=c.y+h/2/ky+40,x0=c.x-w/2/kx-40,x1=c.x+w/2/kx+40,seen=new Set(),L=[[],[],[]];
+ for(var i=Math.floor(y0/500);i<=Math.floor(y1/500);i++)for(var j=Math.floor(x0/500);j<=Math.floor(x1/500);j++)(m.cells.get(i*1e5+j)||[]).forEach(function(k){if(seen.has(k))return;seen.add(k);var t=m.cls[k],z=t<5||t===9?2:t===8?0:1;if(z===2||s>(z?.12:.4))L[z].push(k);});
+ var wd=[Math.max(1,4.5*s),Math.max(1.3,7.5*s),Math.max(2.6,Math.min(34,13*s))];
+ var P=L.map(function(l){g.beginPath();var q=new Path2D();l.forEach(function(k){for(var a=m.from[k];a<m.from[k+1];a++)a===m.from[k]?q.moveTo(X(m.px[a]),Y(m.py[a])):q.lineTo(X(m.px[a]),Y(m.py[a]));});return q;});
+ g.strokeStyle=C[3];P.forEach(function(q,z){g.lineWidth=wd[z]+2;g.stroke(q);});P.forEach(function(q,z){g.strokeStyle=C[z===2?2:1];g.lineWidth=wd[z];g.stroke(q);});
+ /* nombres a lo largo de la calle, sin encimarse; primero los de las avenidas */
+ var used=[],F='"Libre Franklin",system-ui,sans-serif';function free(x,y,a,b){for(var i=0;i<used.length;i++)if(Math.abs(used[i][0]-x)<a+used[i][2]&&Math.abs(used[i][1]-y)<(b||0)*.8+12+used[i][3])return false;return true;}
+ used.push([w/2,h/2-20,20,16],[w,h,112,8],[w,0,big?60:0,big?104:0]);g.textAlign='center';g.textBaseline='middle';g.lineWidth=3.5;
+ if(s>.18)[2,1].forEach(function(z){if(z===1&&s<.7)return;g.font=(z===2?'700 13px ':'600 12px ')+F;L[z].forEach(function(k){var n=m.names[m.name[k]];if(!n)return;n=n.replace(/^Calle /,'').replace(/^Boulevard /,'Blvd. ').replace(/^Avenida /,'Av. ');var tw=0,ac=0,a=m.from[k],px=X(m.px[a]),py=Y(m.py[a]),bx=px,by=py;
+  for(a++;a<m.from[k+1];a++){var qx=X(m.px[a]),qy=Y(m.py[a]),d=Math.hypot(qx-px,qy-py),mx=(qx+px)/2,my=(qy+py)/2;tw=tw||g.measureText(n).width;
+   var cx=(bx+qx)/2,cy=(by+qy)/2,ch=Math.hypot(qx-bx,qy-by);ac+=d;if(ch<ac*.985){bx=px;by=py;ac=d;cx=mx;cy=my;ch=d;}
+   if(ch>tw+8){var ux=(qx-bx)/ch,uy=(qy-by)/ch,best=null,rx=Math.abs(ux)*tw/2+6,ry=Math.abs(uy)*tw/2;for(var o=tw/2;o<=ch-tw/2;o+=16){var tx=bx+ux*o,ty=by+uy*o;if(tx>20&&ty>14&&tx<w-20&&ty<h-14&&(!best||Math.hypot(tx-w/2,ty-h/2)<best[2])&&free(tx,ty,rx,ry))best=[tx,ty,Math.hypot(tx-w/2,ty-h/2)];}
+    if(best){if(!used.some(function(e){return e[4]===n&&Math.hypot(e[0]-best[0],e[1]-best[1])<260;})){used.push([best[0],best[1],rx,ry,n]);var an=Math.atan2(uy,ux);if(an>Math.PI/2)an-=Math.PI;if(an<-Math.PI/2)an+=Math.PI;
+     g.save();g.translate(best[0],best[1]);g.rotate(an);g.strokeStyle=C[z===2?2:1];g.strokeText(n,0,0);g.fillStyle=dk&&z===2?'#fff':C[4];g.fillText(n,0,0);g.restore();}}
+    bx=qx;by=qy;ac=0;}
+   px=qx;py=qy;}});});
+ /* números de las casas */
+ if(s>1.5){g.font='600 '+(s>3?12:11)+'px '+F;g.fillStyle=C[5];var hy0=Math.max(0,(y0-m.Y)>>7),hy1=Math.min(511,(y1-m.Y)>>7),hx0=Math.max(0,(x0-m.X)>>7),hx1=Math.min(511,(x1-m.X)>>7);
+  for(i=hy0;i<=hy1;i++)for(j=hx0;j<=hx1;j++)for(var q=m.hc[i*512+j];q<m.hc[i*512+j+1];q++){var e=m.ho[q],hx=X(m.X+m.hx[e]),hy=Y(m.Y+m.hy[e]);if(hx<8||hy<8||hx>w-8||hy>h-8||!free(hx,hy,11))continue;used.push([hx,hy,11,-2]);g.fillText(m.num[e]+m.tails[m.tail[e]],hx,hy);}}}
+
+function ptKey(){return words($('cstreet').value).concat(toks($('cstreet').value).filter(digit)).join(' ')+'|'+words($('ccol').value).join(' ');}
+function askable(){return type==='D'&&/\d|s\/?n\b/i.test($('cstreet').value)&&clean($('cstreet').value).length>3&&clean($('ccol').value).length>2;}
+function setPt(c){pt=c?{k:ptKey(),y:c.y,x:c.x}:null;setGeo();saveMe();}
+/* "www" le dice al POS y al repartidor que el cliente confirmó este punto en el mapa (Delivery.confirmed): gana a la dirección escrita */
+function setGeo(){geo=pt&&pt.k===ptKey()?'https://www.google.com/maps?q='+(pt.y/1e5).toFixed(6)+','+(pt.x/1e5).toFixed(6):mpBad&&/maps\.google/.test(geo)?geo:'';}
+var lookT=0;function lookSoon(ms){clearTimeout(lookT);setGeo();drawSpot();if(type==='D'&&(clean($('cstreet').value)||askable()))mapLoad().then(function(){lookT=setTimeout(seek,ms||0);});}
+function seek(){clearTimeout(lookT);if(MP&&askable()){var k=ptKey();if(!spot||spot.k!==k){spot=findHouse($('cstreet').value,$('ccol').value);spot.k=k;skipPt=false;
+   /* corrigió una letra de la dirección: el punto que ya había movido se conserva, pero lo vuelve a confirmar */
+   if(pt&&pt.k!==k&&(spot.kind!=='sure'&&spot.kind!=='maybe'?metersTo(pt.y,pt.x,spot.y,spot.x)<1500:metersTo(pt.y,pt.x,spot.y,spot.x)<300)&&spot.kind!=='none'){spot.py=pt.y;spot.px=pt.x;}}}
+ drawSpot();}
+function spotAt(){return pt&&geo?pt:spot&&spot.py?{y:spot.py,x:spot.px}:spot;}
+function drawSpot(){var ok=!!geo,on=!!MP&&askable()&&spot&&spot.k===ptKey(),bad=mpBad,s=spot||{};
+ $('cgeo').style.display=$('cgeolbl').style.display=bad?'':'none';if(bad)$('cgeo').textContent=geo?'Ubicación agregada (toca para quitarla)':'Agregar mi ubicación (opcional)';
+ $('mpc').style.display=on?'':'none';$('mphint').style.display=on||bad?'none':'';$('mphint').textContent=askable()?'Buscando tu casa en el mapa…':'Al escribir tu calle, número y colonia verás aquí el mapa para revisar que el punto sea tu casa.';if(!on)return;
+ var good=s.kind==='sure'||s.kind==='maybe'||s.py,T={sure:['¿Es aquí tu casa?','Encontramos '+s.name+'.'],maybe:['¿Es aquí tu casa?','Puede ser '+s.name+', pero hay otra dirección parecida.'],next:['Pon el punto en tu casa','No encontramos el número '+s.no+'. El más cercano es el '+s.num+'.'],road:['Pon el punto en tu casa','Encontramos '+s.name+', pero no tu número.'],hood:['Pon el punto en tu casa','Solo encontramos la colonia '+s.name+'.'],none:['Pon el punto en tu casa','No encontramos tu dirección en el mapa.']}[s.kind];
+ if(s.py&&!ok)T=['¿El punto sigue bien?','Cambiaste la dirección: revisa que siga en tu casa.'];
+ if(ok)T=['Punto confirmado','Ahí llevamos tu pedido.'];else if(skipPt)T=['Seguirás sin punto','Te buscamos con tu dirección. Escribe buenas referencias.'];
+ $('mpt').textContent=T[0];$('mpd').textContent=T[1];$('mpc').className=ok?'ok':'';$('mppin').className='mpin'+(good||ok?'':' q');
+ $('mpw').style.display=ok?'none':'';$('mpyes').style.display=good&&!ok?'':'none';$('mpmove').textContent=ok?'Cambiar el punto':good?'No, mover el punto':'Poner el punto';$('mpmove').className='btn'+(good||ok?'':' fill');$('mpskip').style.display=ok||skipPt?'none':'';
+ requestAnimationFrame(function(){var c=spotAt();if(c)drawMap($('mpv'),{y:c.y,x:c.x,s:good||ok?1.7:s.kind==='none'||s.kind==='hood'?.3:1});});}
+$('cstreet').addEventListener('focus',mapLoad);
+['cstreet','ccol'].forEach(function(i){$(i).addEventListener('input',function(){lookSoon(700);});$(i).addEventListener('change',function(){lookSoon(0);});});
+$('mpyes').onclick=function(){okErr();setPt(spotAt());drawSpot();};$('mpmove').onclick=openMap;$('mpv').onclick=openMap;
+$('mpskip').onclick=function(){okErr();skipPt=true;setPt(null);drawSpot();};
+
+/* mapa grande: el punto se queda al centro y se mueve el mapa */
+var mpRaf=0,setT=0;function paint(){if(!mpRaf)mpRaf=requestAnimationFrame(function(){mpRaf=0;if(view)drawMap($('mbig'),view);});}
+function openMap(){if(!MP||!spot)return;okErr();var c=spotAt(),k=spot.kind;view={y:c.y,x:c.x,s:geo||spot.py||k==='sure'||k==='maybe'?2.4:k==='none'||k==='hood'?.45:1.6};$('mmsg').textContent='';show('mapa');paint();settle();}
+function hold(){view.s=Math.max(.05,Math.min(7,view.s));view.y=Math.max(MP.Y,Math.min(MP.Y+22000,view.y));view.x=Math.max(MP.X,Math.min(MP.X+28000,view.x));paint();clearTimeout(setT);setT=setTimeout(settle,150);}
+function zoomBy(f,ox,oy){var a=view.s,b=Math.max(.05,Math.min(7,a*f)),k=Math.cos(view.y/1e5*Math.PI/180);view.x+=(ox||0)*(1/a-1/b)/MU/k;view.y-=(oy||0)*(1/a-1/b)/MU;view.s=b;hold();}
+function settle(){if(!view)return;var n=nearHouse(view),d=spot.kind==='sure'?metersTo(view.y,view.x,spot.y,spot.x):0;$('mnear').textContent=n?'Cerca de '+n:'Sin números de casa cerca de este punto';
+ $('mfar').textContent=d>300?'Este punto queda a '+(d<1000?Math.round(d/50)*50+' m':(d/1000).toFixed(1)+' km')+' de '+spot.name+'. Revisa que sea donde quieres recibir tu pedido.':'';}
+(function(){var cv=$('mbig'),P=new Map(),vx=0,vy=0,t0=0,tap=0,fly=0;
+ function pan(dx,dy){view.x-=dx/view.s/MU/Math.cos(view.y/1e5*Math.PI/180);view.y+=dy/view.s/MU;hold();}
+ function rel(e){var r=cv.getBoundingClientRect();return [e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2];}
+ function stop(){cancelAnimationFrame(fly);fly=0;}
+ cv.addEventListener('pointerdown',function(e){stop();try{cv.setPointerCapture(e.pointerId);}catch(x){}P.set(e.pointerId,[e.clientX,e.clientY,e.clientX,e.clientY]);vx=vy=0;t0=e.timeStamp;$('mpin2').classList.add('up');});
+ cv.addEventListener('pointermove',function(e){var a=P.get(e.pointerId);if(!a||!view)return;var dx=e.clientX-a[0],dy=e.clientY-a[1];
+  if(P.size===1){pan(dx,dy);var dt=Math.max(8,e.timeStamp-t0);vx=.7*vx+.3*dx/dt;vy=.7*vy+.3*dy/dt;t0=e.timeStamp;}
+  else{var o;P.forEach(function(v,k){if(k!==e.pointerId)o=v;});var d0=Math.hypot(a[0]-o[0],a[1]-o[1]),d1=Math.hypot(e.clientX-o[0],e.clientY-o[1]);pan(dx/2,dy/2);if(d0>10&&d1>10){var c=rel({clientX:(e.clientX+o[0])/2,clientY:(e.clientY+o[1])/2});zoomBy(d1/d0,c[0],c[1]);}vx=vy=0;}
+  a[0]=e.clientX;a[1]=e.clientY;});
+ function up(e){var a=P.get(e.pointerId);if(!a)return;P.delete(e.pointerId);if(P.size)return;$('mpin2').classList.remove('up');if(!view)return;
+  var still=Math.hypot(e.clientX-a[2],e.clientY-a[3])<8;if(still&&e.type==='pointerup'){if(e.timeStamp-tap<300){var c=rel(e);zoomBy(1.8,c[0],c[1]);tap=0;}else tap=e.timeStamp;}
+  var v=Math.hypot(vx,vy);if(v>2){vx*=2/v;vy*=2/v;}
+  if(!still&&e.timeStamp-t0<60&&Math.hypot(vx,vy)>.15&&soft()==='smooth'){var last=performance.now();fly=requestAnimationFrame(function go(n){var dt=Math.min(40,n-last);last=n;if(!view)return;pan(vx*dt,vy*dt);var f=Math.pow(.995,dt);vx*=f;vy*=f;if(Math.hypot(vx,vy)>.02)fly=requestAnimationFrame(go);else settle();});}else settle();}
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',function(e){e.preventDefault();stop();var c=rel(e);zoomBy(Math.pow(1.0015,-e.deltaY),c[0],c[1]);settle();},{passive:false});
+ cv.addEventListener('keydown',function(e){var d={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]}[e.key];if(d)pan(d[0],d[1]);else if(e.key==='+'||e.key==='=')zoomBy(1.5);else if(e.key==='-')zoomBy(1/1.5);else return;e.preventDefault();settle();});
+ $('mplus').onclick=function(){stop();zoomBy(1.6);settle();};$('mminus').onclick=function(){stop();zoomBy(1/1.6);settle();};
+ window.addEventListener('resize',function(){if($('mapa').style.display==='flex')paint();drawSpot();});
+ $('mok').onclick=function(){stop();view.y=Math.round(view.y);view.x=Math.round(view.x);setPt(view);hide('mapa');drawSpot();};$('mno').onclick=function(){stop();hide('mapa');};
+ $('mme').onclick=function(){var l=$('mmsg');stop();if(!navigator.geolocation){l.textContent='Tu teléfono no permite usar la ubicación aquí. Mueve el mapa con el dedo.';return;}l.textContent='Buscando tu ubicación…';
+  navigator.geolocation.getCurrentPosition(function(p){if($('mapa').style.display!=='flex')return;var c={y:p.coords.latitude*1e5,x:p.coords.longitude*1e5};if(!inMap(c)){l.textContent='Tu ubicación queda fuera del mapa de León. Mueve el mapa con el dedo.';return;}
+   view.y=c.y;view.x=c.x;view.s=Math.max(view.s,2.4);hold();settle();l.textContent=p.coords.accuracy>60?'Tu ubicación no es muy exacta: acomoda el punto en tu casa.':'Este es el lugar donde estás. Si vas a recibir en otro lado, mueve el mapa.';},
+   function(){l.textContent='No se pudo obtener tu ubicación. Mueve el mapa con el dedo.';},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});};})();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawSpot);
 function tel(){var d=$('cphone').value.replace(/\D/g,'');return d.length>10&&d.slice(0,2)==='52'?d.slice(-10):d;}
 function check(){var D=type==='D';
  if(DATA.paused)return ['Por el momento no recibimos pedidos en línea. Llámanos, por favor.'];
@@ -807,7 +980,8 @@ function check(){var D=type==='D';
  if(D){
   if(!clean($('cstreet').value))return ['Escribe la calle y el número.','cstreet'];
   if(!/\d|s\/?n\b/i.test($('cstreet').value))return ['Falta el número de la casa (o escribe "S/N").','cstreet'];
-  if(!clean($('ccol').value))return ['Escribe tu colonia.','ccol'];}
+  if(!clean($('ccol').value))return ['Escribe tu colonia.','ccol'];
+  seek();if(MP&&spot&&!geo&&!skipPt)return ['Revisa el mapa: confirma que el punto está en tu casa o muévelo.','mpc'];}
  var te=timeError();if(te)return [te,'ctime'];
  if(!pay)return ['Elige cómo vas a pagar.','cpay'];
  if(D&&pay==='E'){if(bill===null)return ['Dinos con cuánto vas a pagar, para llevarte cambio.','cbill'];
@@ -847,7 +1021,7 @@ function snap(){return {at:Date.now(),lines:cart.map(function(c){return {q:c.qty
 function openConf(before){var d=$('cf'),x=snap();d.textContent='';cfTotal=before;
  function put(k,v,sm){var r=el('div'),y=el('dd','',v);if(sm)y.appendChild(el('small','',sm));r.appendChild(el('dt','',k));r.appendChild(y);d.appendChild(r);}
  x.lines.forEach(function(l,i){put(i?'':'Pedido',l.q+' × '+l.n+' · '+fmt(l.c),l.d);});
- if(x.D){put('Envío',x.fee?fmt(x.fee):'Gratis');put('Te llega a',x.addr,clean($('crefs').value)+(geo?(clean($('crefs').value)?' · ':'')+'con tu ubicación':''));}
+ if(x.D){put('Envío',x.fee?fmt(x.fee):'Gratis');put('Te llega a',x.addr,clean($('crefs').value)+(geo?(clean($('crefs').value)?' · ':'')+(MP?'con el punto que confirmaste en el mapa':'con tu ubicación'):''));}
  else put('Recoges en',DATA.addr);
  put('Cuándo',x.when);put('Pago',x.pay);put('Nombre',x.name,x.D||direct()?'Tel. '+tel():'');
  var n=clean($('cnote').value);if(n)put('Notas',n);if(wantInv&&canInv()&&direct())put('Factura','Sí, después te pedimos tus datos');
@@ -993,18 +1167,18 @@ function ask(v){$('adel').style.display=v?'':'none';$('aacts').style.display=v?'
 $('adelb').onclick=function(){$('aerr').textContent='';ask(true);$('adel').scrollIntoView({block:'center'});};$('adno').onclick=function(){ask(false);};
 $('adyes').onclick=function(){var b=this;b.disabled=true;mineRpc('my_account_delete').then(function(r){b.disabled=false;ask(false);if(r==='ok'){out();toast('Tu cuenta se borró');}else $('aerr').textContent='No se pudo borrar. Llámanos y te ayudamos.';},function(){b.disabled=false;ask(false);$('aerr').textContent='No hay conexión. Intenta otra vez.';});};
 /* aviso corto donde se escriben los datos y aviso completo: LFPDPPP arts. 15 y 16. Si cambia lo que se guarda, cambia aquí y la fecha */
-var PRIV='27 de diciembre de 2026',privd=false;
+var PRIV='28 de diciembre de 2026',privd=false;
 function owner(){return DATA.name+(DATA.branch?', sucursal '+DATA.branch:'')+', con domicilio en '+DATA.addr+', '+DATA.city.replace(/\.$/,'');}
 function drawPn(){document.querySelectorAll('[data-pn]').forEach(function(p){var k=p.getAttribute('data-pn');p.textContent='';
  p.appendChild(document.createTextNode(owner()+', usa '+{ped:'tu nombre, teléfono y, si es a domicilio, tu dirección para preparar, entregar y cobrar tu pedido y evitar pedidos falsos',fac:'tus datos fiscales y de contacto para hacer y mandarte tu factura',cta:'tu nombre, correo y foto de perfil de Google para abrir tu cuenta y enseñarte tus compras. Nunca recibe tu contraseña'}[k]+'. Los datos viajan cifrados y no se usan para publicidad. Para limitar su uso, llámanos'+(DATA.tel?' al '+phone(DATA.tel):'')+'. '));
  var b=el('button','lnk','Ver aviso de privacidad completo');b.type='button';b.onclick=openPriv;p.appendChild(b);});}
 function openPriv(){var b=$('pvb'),call=DATA.tel?'llama al '+phone(DATA.tel)+' o ve a la sucursal':'ve a la sucursal';b.textContent='';function sec(h,t){b.appendChild(el('h4','',h));b.appendChild(el('p','',t));}
  sec('Quién es responsable de tus datos',owner()+'. Este aviso es provisional: falta agregar el nombre legal del responsable. Mientras tanto, puedes pedirlo en la sucursal.');
- sec('Qué datos usamos','Para tu pedido: nombre, teléfono y, si es a domicilio, dirección, referencias, la ubicación que decidas compartir, además de cómo pagas y con cuánto, para tu cambio y tu ticket; nunca los números de tu tarjeta. Si pides factura: RFC, nombre o razón social, código postal, régimen, uso de la factura y tu correo o WhatsApp. Si entras con Google: tu nombre, correo y foto de perfil. Al mandar un pedido o pedir factura también usamos la dirección de internet de tu conexión, guardada en clave.');
+ sec('Qué datos usamos','Para tu pedido: nombre, teléfono y, si es a domicilio, dirección, referencias, la ubicación que decidas compartir o el punto que confirmes en el mapa, además de cómo pagas y con cuánto, para tu cambio y tu ticket; nunca los números de tu tarjeta. Si pides factura: RFC, nombre o razón social, código postal, régimen, uso de la factura y tu correo o WhatsApp. Si entras con Google: tu nombre, correo y foto de perfil. Al mandar un pedido o pedir factura también usamos la dirección de internet de tu conexión, guardada en clave.');
  sec('Datos sensibles','No los pedimos. Si escribes en las notas algo de tu salud, como una alergia, solo se usa para preparar ese pedido; si prefieres no escribirlo, dínoslo por teléfono.');
  sec('Para qué los usamos','Son necesarios para atenderte: preparar, entregar y cobrar tu pedido, avisarte cómo va, hacer tu factura, aclarar dudas y evitar pedidos falsos. Si desde un teléfono se hacen pedidos falsos, la tienda puede dejar de recibir sus pedidos en línea. La cuenta para ver tus compras es opcional y solo se abre si tú entras. No hacemos publicidad con tus datos ni los vendemos.');
- sec('Quién más los ve','Quien lleva tu pedido, y nuestro contador si pides factura. La información se guarda con Supabase y la entrada a tu cuenta es con Google; sus servidores pueden estar fuera de México. Si mandas tu pedido o recibes tu factura por WhatsApp o Gmail, también pasa por esos servicios. Si es a domicilio, para guiar a quien lleva tu pedido su app manda a Mapbox, un servicio de mapas, por dónde anda y el punto del mapa donde se entrega, sin tu nombre, tu teléfono ni lo que pediste; Mapbox lo trata según su propio aviso de privacidad y puede guardarlo fuera de México. Si tu dirección no se halla o hace falta otra ruta, también puede buscarse en Google Maps. Fuera de eso no los transferimos, salvo que una autoridad lo pida conforme a la ley.');
- sec('Cuánto tiempo','Tu nombre, teléfono, dirección y referencias se guardan en este navegador mientras los escribes, para que no tengas que repetirlos; se quitan si los borras del formulario o borras los datos del sitio. La lista de compras de tu cuenta, con sus tickets, se guarda en internet hasta 12 meses o hasta que borres tu cuenta. Los demás datos de pedidos y entregas se quitan de internet a los pocos días, y los fiscales cuando la tienda los recibe. De tu RFC solo queda una clave, hasta 40 días, para que nadie más facture tu compra. El celular del repartidor puede recordar el punto exacto de una entrega, con la dirección en clave, hasta 180 días después de usarlo por última vez. La clave de tu conexión se borra pasadas 24 horas, con el siguiente envío. La tienda conserva en su equipo sus ventas y facturas el tiempo que piden las leyes fiscales.');
+ sec('Quién más los ve','Quien lleva tu pedido, y nuestro contador si pides factura. La información se guarda con Supabase y la entrada a tu cuenta es con Google; sus servidores pueden estar fuera de México. Si mandas tu pedido o recibes tu factura por WhatsApp o Gmail, también pasa por esos servicios. Si es a domicilio, para guiar a quien lleva tu pedido su app manda a Mapbox, un servicio de mapas, por dónde anda y el punto del mapa donde se entrega, sin tu nombre, tu teléfono ni lo que pediste; Mapbox lo trata según su propio aviso de privacidad y puede guardarlo fuera de México. El mapa de esta página busca tu dirección en tu propio teléfono, sin mandársela a un servicio de mapas. Si tu dirección no se halla o hace falta otra ruta, también puede buscarse en Google Maps. Fuera de eso no los transferimos, salvo que una autoridad lo pida conforme a la ley.');
+ sec('Cuánto tiempo','Tu nombre, teléfono, dirección, punto en el mapa y referencias se guardan en este navegador mientras los escribes, para que no tengas que repetirlos; se quitan si los borras del formulario o borras los datos del sitio. La lista de compras de tu cuenta, con sus tickets, se guarda en internet hasta 12 meses o hasta que borres tu cuenta. Los demás datos de pedidos y entregas se quitan de internet a los pocos días, y los fiscales cuando la tienda los recibe. De tu RFC solo queda una clave, hasta 40 días, para que nadie más facture tu compra. El celular del repartidor puede recordar el punto exacto de una entrega, con la dirección en clave, hasta 180 días después de usarlo por última vez. La clave de tu conexión se borra pasadas 24 horas, con el siguiente envío. La tienda conserva en su equipo sus ventas y facturas el tiempo que piden las leyes fiscales.');
  sec('Cómo los protegemos','Viajan cifrados, cada cliente solo puede ver lo suyo y solo el personal de la tienda atiende los pedidos. Si un problema de seguridad te afectara de forma importante, te avisaremos de inmediato.');
  sec('Limitar su uso o retirar tu permiso','Puedes hacerlo cuando quieras: '+call+'. Tu cuenta y tu lista de compras las borras tú mismo en Mis compras, con Borrar mi cuenta.');
  sec('Tus derechos','Puedes pedir ver, corregir o cancelar tus datos, u oponerte a su uso. Para eso '+call+', con tu nombre, una identificación, cómo contactarte y qué necesitas. La administración de la tienda atiende tu solicitud: te respondemos en máximo 20 días y, si procede, lo hacemos en los 15 siguientes. Es gratis. Si no quedas conforme, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno.');
